@@ -200,8 +200,8 @@ Error generating stack: `+a.message+`
 ,Nt={
   TEN_DON_VI:"BAN CHỈ HUY QUÂN SỰ XÃ THÁI TÂN",
   LOGO_PATH:"./logo.png",
-  SO_DIEN_THOAI_TRUC_BAN:"0987654321",
-  SO_DIEN_THOAI_HIEN_THI:"0987.654.321",
+  SO_DIEN_THOAI_TRUC_BAN:"0965585808",
+  SO_DIEN_THOAI_HIEN_THI:"0965.585.808",
   DANH_SACH_THON:[
     "Thôn 1 (Trung tâm)",
     "Thôn 2 (Đồng Bãi)",
@@ -243,10 +243,34 @@ Cv=[
 ],
 Hs=["Mới tiếp nhận","Đang xác minh","Đã xử lý","Báo nhầm"];
 
-/* === ACCOUNT & PERMISSION STORAGE === */
+/* === ACCOUNT, HOTLINE & PERMISSION STORAGE === */
 const ACCOUNTS_STORAGE_KEY="bchqs_uav_accounts_v1";
+const HOTLINE_STORAGE_KEY="bchqs_uav_hotline_v1";
 const DEFAULT_ADMIN_USERNAME="BCHQSThaitan";
 const DEFAULT_ADMIN_PASSWORD="123456";
+
+function formatVietnamesePhone(raw){
+  const digits=String(raw||"").replace(/\D/g,"");
+  if(digits.length===10)return `${digits.slice(0,4)}.${digits.slice(4,7)}.${digits.slice(7)}`;
+  if(digits.length===11)return `${digits.slice(0,4)}.${digits.slice(4,7)}.${digits.slice(7)}`;
+  return String(raw||"").trim();
+}
+function loadHotline(){
+  try{
+    const saved=localStorage.getItem(HOTLINE_STORAGE_KEY);
+    if(saved){
+      const parsed=JSON.parse(saved);
+      if(parsed&&parsed.raw)return {raw:parsed.raw,display:parsed.display||formatVietnamesePhone(parsed.raw)};
+    }
+  }catch(e){}
+  return {raw:Nt.SO_DIEN_THOAI_TRUC_BAN,display:Nt.SO_DIEN_THOAI_HIEN_THI};
+}
+function saveHotline(rawInput){
+  const digits=String(rawInput||"").replace(/\D/g,"");
+  const obj={raw:digits,display:formatVietnamesePhone(digits)};
+  localStorage.setItem(HOTLINE_STORAGE_KEY,JSON.stringify(obj));
+  return obj;
+}
 
 const PERMISSION_SECTIONS=[
   {
@@ -540,6 +564,12 @@ function E0({id:y}){
 
 function Vv(){
   const[y,z]=tt.useState(""),[_,h]=tt.useState(!1),[A,M]=tt.useState(null),[V,P]=tt.useState(!1),[K,R]=tt.useState(""),[C,N]=tt.useState(""),[H,mt]=tt.useState(""),[Et,zt]=tt.useState(""),[L,qt]=tt.useState(null),[Ut,bl]=tt.useState(!1),[Gt,Kt]=tt.useState(""),[Rt,k]=tt.useState(!1),[nt,il]=tt.useState(""),[Ht,Vt]=tt.useState(!1),[E,F]=tt.useState(""),[St,_t]=tt.useState(null),j=tt.useRef(null),Q=tt.useRef(null),Z=ou();
+  const[hotline,setHotline]=tt.useState(()=>loadHotline());
+  tt.useEffect(()=>{
+    const sync=()=>setHotline(loadHotline());
+    window.addEventListener("storage",sync);
+    return()=>window.removeEventListener("storage",sync);
+  },[]);
   const vt=()=>{
     if(R(""),!navigator.geolocation){
       R("Thiết bị không hỗ trợ định vị GPS. Bà con vui lòng chọn Thôn / Khu phố bên dưới.");
@@ -610,9 +640,9 @@ function Vv(){
             f.jsxs("div",{
               className:"mt-4",children:[
                 f.jsxs("a",{
-                  href:`tel:${Nt.SO_DIEN_THOAI_TRUC_BAN}`,
+                  href:`tel:${hotline.raw}`,
                   className:"w-full flex items-center justify-center gap-3 bg-[#D62828] hover:bg-[#B01E1E] active:scale-[0.99] text-white font-extrabold text-base sm:text-lg py-3.5 px-4 rounded-xl shadow-md border-2 border-white/25 transition",
-                  children:[f.jsx(Li,{className:"w-6 h-6 shrink-0"}),f.jsxs("span",{className:"text-center",children:["GỌI TRỰC BAN QUÂN SỰ XÃ (",Nt.SO_DIEN_THOAI_HIEN_THI,")"]})]
+                  children:[f.jsx(Li,{className:"w-6 h-6 shrink-0"}),f.jsxs("span",{className:"text-center",children:["GỌI TRỰC BAN QUÂN SỰ XÃ (",hotline.display,")"]})]
                 }),
                 f.jsx("p",{className:"text-center text-xs sm:text-sm text-white/85 mt-1.5",children:"Bấm 1 chạm để gọi ngay nếu tình huống khẩn cấp hoặc ngại điền biểu mẫu"})
               ]
@@ -642,7 +672,7 @@ function Vv(){
               f.jsxs("div",{
                 className:"space-y-3 pt-1",children:[
                   f.jsx("button",{type:"button",onClick:xl,className:"w-full py-4 px-5 rounded-xl bg-[#1B4332] hover:bg-[#122D21] text-white font-bold text-lg shadow-sm transition cursor-pointer",children:"Quay lại / Gửi tin báo mới"}),
-                  f.jsxs("a",{href:`tel:${Nt.SO_DIEN_THOAI_TRUC_BAN}`,className:"w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#D62828] hover:bg-[#B01E1E] text-white font-bold text-lg shadow-sm transition",children:[f.jsx(Li,{className:"w-5 h-5"}),"Gọi Trực ban khẩn cấp (",Nt.SO_DIEN_THOAI_HIEN_THI,")"]})
+                  f.jsxs("a",{href:`tel:${hotline.raw}`,className:"w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#D62828] hover:bg-[#B01E1E] text-white font-bold text-lg shadow-sm transition",children:[f.jsx(Li,{className:"w-5 h-5"}),"Gọi Trực ban khẩn cấp (",hotline.display,")"]})
                 ]
               })
             ]
@@ -871,6 +901,12 @@ function AccountManagementPanel({accounts,currentUser,onUpdateAccounts,onUpdateC
   const[rejectReason,setRejectReason]=tt.useState("");
   const[feedback,setFeedback]=tt.useState("");
 
+  // Hotline settings state
+  const[currentHotline,setCurrentHotline]=tt.useState(()=>loadHotline());
+  const[hotlineInput,setHotlineInput]=tt.useState(()=>loadHotline().raw);
+  const[hotlineError,setHotlineError]=tt.useState("");
+  const[hotlineSuccess,setHotlineSuccess]=tt.useState("");
+
   // Admin credential change form state
   const[oldUsername,setOldUsername]=tt.useState("");
   const[oldPassword,setOldPassword]=tt.useState("");
@@ -918,6 +954,29 @@ function AccountManagementPanel({accounts,currentUser,onUpdateAccounts,onUpdateC
     const updated=accounts.filter(a=>a.id!==acc.id);
     onUpdateAccounts(updated);
     setFeedback(`Đã xóa tài khoản "${acc.username}".`);
+  };
+
+  const handleUpdateHotline=(e)=>{
+    e.preventDefault();
+    setHotlineError("");
+    setHotlineSuccess("");
+    const digits=hotlineInput.replace(/\D/g,"");
+    if(digits.length<8||digits.length>12){
+      setHotlineError("Vui lòng nhập số điện thoại hợp lệ (từ 8 đến 12 chữ số).");
+      return;
+    }
+    const saved=saveHotline(digits);
+    setCurrentHotline(saved);
+    setHotlineInput(saved.raw);
+    setHotlineSuccess(`Đã cập nhật số điện thoại Trực ban thành ${saved.display}!`);
+  };
+
+  const handleResetHotline=()=>{
+    setHotlineError("");
+    const saved=saveHotline(Nt.SO_DIEN_THOAI_TRUC_BAN);
+    setCurrentHotline(saved);
+    setHotlineInput(saved.raw);
+    setHotlineSuccess(`Đã khôi phục số điện thoại mặc định (${saved.display}).`);
   };
 
   const handleChangeAdminCreds=(e)=>{
@@ -1102,7 +1161,54 @@ function AccountManagementPanel({accounts,currentUser,onUpdateAccounts,onUpdateC
           })
         ]
       }),
-      /* 3. Change Admin Username & Password */
+      /* 3. Update Hotline Phone Number */
+      f.jsxs("section",{
+        className:"bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4",children:[
+          f.jsxs("div",{
+            className:"flex items-center gap-2 border-b border-slate-100 pb-3",children:[
+              f.jsx(Li,{className:"w-5 h-5 text-[#1B4332]"}),
+              f.jsxs("div",{children:[
+                f.jsx("h2",{className:"text-base font-extrabold text-[#1B4332]",children:"Cập nhật số điện thoại Trực ban Quân sự xã"}),
+                f.jsxs("p",{className:"text-xs text-slate-500",children:["Số hiện tại đang hiển thị trên nút gọi khẩn cấp: ",f.jsx("strong",{className:"text-[#D62828]",children:currentHotline.display})]})
+              ]})
+            ]
+          }),
+          f.jsxs("form",{
+            onSubmit:handleUpdateHotline,className:"space-y-3 max-w-xl",children:[
+              f.jsxs("div",{
+                children:[
+                  f.jsx("label",{htmlFor:"admin-hotline-input",className:"block text-xs font-bold text-slate-700 mb-1",children:"Số điện thoại Trực ban mới *"}),
+                  f.jsx("input",{
+                    id:"admin-hotline-input",type:"tel",inputMode:"tel",
+                    value:hotlineInput,onChange:e=>setHotlineInput(e.target.value),
+                    placeholder:"VD: 0965585808",
+                    className:"w-full h-11 px-3 rounded-lg border border-slate-300 text-sm font-medium focus:border-[#1B4332] focus:outline-none"
+                  }),
+                  hotlineInput.replace(/\D/g,"").length>=8&&f.jsxs("p",{className:"text-xs text-slate-500 mt-1",children:["Hiển thị trên nút gọi: ",f.jsx("strong",{className:"text-[#1B4332]",children:formatVietnamesePhone(hotlineInput)})]})
+                ]
+              }),
+              hotlineError&&f.jsx("div",{className:"uav-alert-error",children:hotlineError}),
+              hotlineSuccess&&f.jsx("div",{className:"uav-alert-success",children:hotlineSuccess}),
+              f.jsxs("div",{
+                className:"flex flex-wrap items-center gap-2",children:[
+                  f.jsx("button",{
+                    type:"submit",
+                    className:"px-5 py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#122D21] text-white text-sm font-bold shadow-sm transition cursor-pointer",
+                    children:"Lưu số điện thoại"
+                  }),
+                  f.jsx("button",{
+                    type:"button",
+                    onClick:handleResetHotline,
+                    className:"uav-btn-secondary",
+                    children:`Khôi phục mặc định (${Nt.SO_DIEN_THOAI_HIEN_THI})`
+                  })
+                ]
+              })
+            ]
+          })
+        ]
+      }),
+      /* 4. Change Admin Username & Password */
       f.jsxs("section",{
         className:"bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4",children:[
           f.jsxs("div",{
