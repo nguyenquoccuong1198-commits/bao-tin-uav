@@ -186,5 +186,1507 @@ Error generating stack: `+a.message+`
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
- */const jv=[["path",{d:"M18 6 6 18",key:"1bl5f8"}],["path",{d:"m6 6 12 12",key:"d8bk6v"}]],zv=Ct("x",jv),Nt={TEN_DON_VI:"BAN CHỈ HUY QUÂN SỰ XÃ THÁI TÂN",LOGO_PATH:"./logo.png",SO_DIEN_THOAI_TRUC_BAN:"0987654321",SO_DIEN_THOAI_HIEN_THI:"0987.654.321",DANH_SACH_THON:["Thôn 1 (Trung tâm)","Thôn 2 (Đồng Bãi)","Thôn 3 (Đồi Chè)","Thôn 4 (Bến Đò)","Thôn 5 (Tân Lập)","Khu phố Chợ Mới","Khu vực Giáp ranh / Ngoài đồng"],GOOGLE_SCRIPT_URL:"https://script.google.com/macros/s/AKfycbyab3rf93APCHdKTUNNPdTJaGO1pZQqySQWlrBZJG2YqHGca3mwpLX06hcHjY_1RRV5QQ/exec",MA_PIN_TRUC_BAN:"123456",MEDIA:{IMAGE_MAX_WIDTH:1280,IMAGE_QUALITY:.72,VIDEO_RECOMMENDED_SECONDS:10,VIDEO_MAX_MB:12}},Mv=[{id:"flycam_nho",label:"Flycam nhỏ",description:"4 cánh nhỏ, kích thước cỡ bàn tay đến nửa mét"},{id:"uav_co_lon",label:"UAV cỡ lớn",description:"Giống máy bay phun thuốc nông nghiệp, sải cánh rộng"},{id:"khong_ro",label:"Vật thể bay không rõ hình dáng",description:"Đèn nhấp nháy lạ, bay nhanh hoặc hình dạng bất thường"}],p0=[{id:"Bắc",label:"Hướng Bắc",short:"Bắc"},{id:"Nam",label:"Hướng Nam",short:"Nam"},{id:"Đông",label:"Hướng Đông",short:"Đông"},{id:"Tây",label:"Hướng Tây",short:"Tây"},{id:"Đang bay vòng / đứng yên",label:"Đang bay vòng / đứng yên",short:"Bay vòng / đứng yên"}],Cv=[{id:"Ngang mái nhà",label:"Ngang mái nhà",sub:"Bay rất thấp (dưới 15m)"},{id:"Cao hơn ngọn cây",label:"Cao hơn ngọn cây",sub:"Tầm trung (khoảng 15m – 50m)"},{id:"Rất cao",label:"Rất cao",sub:"Khó nhìn rõ chi tiết (trên 50m)"}],Hs=["Mới tiếp nhận","Đang xác minh","Đã xử lý","Báo nhầm"];function Vi(y){return!y||y===0?"0 KB":y<1024*1024?`${Math.max(1,Math.round(y/1024))} KB`:`${(y/(1024*1024)).toFixed(2)} MB`}function Dv(y){return new Promise((z,_)=>{const h=new FileReader;h.onerror=()=>_(new Error("Không thể đọc tệp hình ảnh.")),h.onload=A=>{const M=new Image;M.onerror=()=>_(new Error("Định dạng hình ảnh không hợp lệ.")),M.onload=()=>{var L;const V=Nt.MEDIA.IMAGE_MAX_WIDTH,P=Nt.MEDIA.IMAGE_QUALITY;let{width:K,height:R}=M;K>V&&(R=Math.round(R*V/K),K=V);const C=document.createElement("canvas");C.width=K,C.height=R,C.getContext("2d").drawImage(M,0,0,K,R);const H=C.toDataURL("image/jpeg",P),mt=((L=H.split(",")[1])==null?void 0:L.length)||0,Et=Math.round(mt*3/4),zt=y.name.replace(/\.[^/.]+$/,"")||"uav-photo";z({kind:"image",fileName:`${zt}.jpg`,mimeType:"image/jpeg",dataUrl:H,originalSize:y.size,compressedSize:Et,warning:null})},M.src=A.target.result},h.readAsDataURL(y)})}function Uv(y){return new Promise((z,_)=>{const h=Nt.MEDIA.VIDEO_MAX_MB*1024*1024;if(y.size>h){_(new Error(`Video quá lớn (${Vi(y.size)}). Vui lòng quay ngắn 5–10 giây (dưới ${Nt.MEDIA.VIDEO_MAX_MB} MB) để gửi nhanh qua 4G.`));return}const A=URL.createObjectURL(y),M=document.createElement("video");M.preload="metadata";const V=P=>{URL.revokeObjectURL(A);const K=new FileReader;K.onerror=()=>_(new Error("Không thể đọc tệp video.")),K.onload=R=>{let C=null;P&&P>Nt.MEDIA.VIDEO_RECOMMENDED_SECONDS+2&&(C=`Video dài ${Math.round(P)} giây (khuyến nghị 5–10 giây để tải nhanh hơn).`),z({kind:"video",fileName:y.name||"uav-video.mp4",mimeType:y.type||"video/mp4",dataUrl:R.target.result,originalSize:y.size,compressedSize:y.size,duration:P?Math.round(P):null,warning:C})},K.readAsDataURL(y)};M.onloadedmetadata=()=>V(M.duration),M.onerror=()=>V(null),M.src=A})}async function Rv(y){if(!y)return null;if(y.type.startsWith("image/"))return Dv(y);if(y.type.startsWith("video/"))return Uv(y);throw new Error("Chỉ hỗ trợ định dạng hình ảnh hoặc video ngắn.")}const Xi="bchqs_uav_reports_demo_v1";function ou(){return Nt.GOOGLE_SCRIPT_URL.trim()===""}function Hv(){const y=new Date,z=y.getFullYear(),_=String(y.getMonth()+1).padStart(2,"0"),h=String(y.getDate()).padStart(2,"0"),A=Math.floor(1e3+Math.random()*9e3);return`UAV-${z}${_}${h}-${A}`}function Bv(){const y=Date.now();return[{id:"UAV-20261226-1042",timestamp:new Date(y-1500*1e3).toISOString(),thon:Nt.DANH_SACH_THON[0],lat:21.028511,lng:105.804817,mapsUrl:"https://maps.google.com/?q=21.028511,105.804817",loaiVatThe:"Flycam nhỏ",huongBay:"Đông",doCao:"Cao hơn ngọn cây",nghiNgoQuenThuoc:!1,soDienThoai:"0912345678",mediaUrl:"",mediaName:"",mediaKind:"",trangThai:"Mới tiếp nhận"},{id:"UAV-20261226-0915",timestamp:new Date(y-10800*1e3).toISOString(),thon:Nt.DANH_SACH_THON[2],lat:21.031205,lng:105.812432,mapsUrl:"https://maps.google.com/?q=21.031205,105.812432",loaiVatThe:"UAV cỡ lớn",huongBay:"Đang bay vòng / đứng yên",doCao:"Rất cao",nghiNgoQuenThuoc:!1,soDienThoai:"",mediaUrl:"",mediaName:"",mediaKind:"",trangThai:"Đang xác minh"},{id:"UAV-20261225-8821",timestamp:new Date(y-1560*60*1e3).toISOString(),thon:Nt.DANH_SACH_THON[3],lat:21.02491,lng:105.79912,mapsUrl:"https://maps.google.com/?q=21.02491,105.79912",loaiVatThe:"UAV cỡ lớn",huongBay:"Nam",doCao:"Ngang mái nhà",nghiNgoQuenThuoc:!0,soDienThoai:"0978112233",mediaUrl:"",mediaName:"",mediaKind:"",trangThai:"Báo nhầm"}]}function Gs(){try{const y=localStorage.getItem(Xi);if(!y){const _=Bv();return localStorage.setItem(Xi,JSON.stringify(_)),_}const z=JSON.parse(y);return Array.isArray(z)?z:[]}catch(y){return[]}}function D0(y){try{localStorage.setItem(Xi,JSON.stringify(y))}catch(z){const _=y.map((h,A)=>{var M;return A>4?{...h,mediaUrl:(M=h.mediaUrl)!=null&&M.startsWith("data:")?"":h.mediaUrl}:h});localStorage.setItem(Xi,JSON.stringify(_))}}async function wv(y){var P,K,R,C,N,H,mt,Et;const z=Hv(),_=new Date().toISOString(),h=y.lat&&y.lng?`https://maps.google.com/?q=${y.lat},${y.lng}`:"",A={id:z,timestamp:_,thon:y.thon||"Chưa chọn thôn",lat:(P=y.lat)!=null?P:"",lng:(K=y.lng)!=null?K:"",mapsUrl:h,loaiVatThe:y.loaiVatThe,huongBay:y.huongBay,doCao:y.doCao,nghiNgoQuenThuoc:!!y.nghiNgoQuenThuoc,soDienThoai:((R=y.soDienThoai)==null?void 0:R.trim())||"",mediaUrl:"",mediaName:((C=y.media)==null?void 0:C.fileName)||"",mediaKind:((N=y.media)==null?void 0:N.kind)||"",trangThai:"Mới tiếp nhận"};if(ou()){await new Promise(qt=>setTimeout(qt,450));const zt=Gs(),L={...A,mediaUrl:((H=y.media)==null?void 0:H.dataUrl)||""};return D0([L,...zt]),{ok:!0,id:z,mode:"demo",record:L}}const M=await fetch(Nt.GOOGLE_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"create",...A,mediaBase64:(mt=y.media)!=null&&mt.dataUrl?y.media.dataUrl.split(",")[1]:"",mediaMimeType:((Et=y.media)==null?void 0:Et.mimeType)||""})});if(!M.ok)throw new Error(`Máy chủ tiếp nhận phản hồi lỗi (${M.status}). Vui lòng gọi trực ban.`);const V=await M.json();if(!V.ok)throw new Error(V.error||"Không thể lưu tin báo. Vui lòng thử lại hoặc gọi trực ban.");return{ok:!0,id:V.id||z,mode:"live",record:{...A,mediaUrl:V.mediaUrl||""}}}async function T0(y){if(ou())return await new Promise(A=>setTimeout(A,200)),{ok:!0,mode:"demo",reports:Gs()};const z=`${Nt.GOOGLE_SCRIPT_URL}?action=list&pin=${encodeURIComponent(y)}`,_=await fetch(z,{method:"GET"});if(!_.ok)throw new Error(`Không thể tải dữ liệu từ Google Sheets (${_.status}).`);const h=await _.json();if(!h.ok)throw new Error(h.error||"Sai mã PIN hoặc lỗi truy cập Google Sheets.");return{ok:!0,mode:"live",reports:Array.isArray(h.reports)?h.reports:[]}}async function qv(y,z,_){if(ou()){const M=Gs().map(V=>V.id===y?{...V,trangThai:z}:V);return D0(M),{ok:!0,mode:"demo"}}const h=await fetch(Nt.GOOGLE_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"updateStatus",pin:_,id:y,trangThai:z})});if(!h.ok)throw new Error(`Lỗi cập nhật trạng thái (${h.status}).`);const A=await h.json();if(!A.ok)throw new Error(A.error||"Không thể cập nhật trạng thái trên Google Sheets.");return{ok:!0,mode:"live"}}function Zi(y){if(!y)return"—";const z=new Date(y);return Number.isNaN(z.getTime())?y:z.toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"})}function Gv(y){const z=["Mã tin báo","Thời gian báo","Thôn / Khu phố","Vĩ độ (Lat)","Kinh độ (Lng)","Link Google Maps","Loại vật thể","Hướng bay","Độ cao ước lượng","Khả năng quen thuộc","SĐT người báo","Link ảnh / video","Trạng thái xử lý"],_=R=>`"${String(R!=null?R:"").replace(/"/g,'""')}"`,h=y.map(R=>[R.id,Zi(R.timestamp),R.thon,R.lat,R.lng,R.mapsUrl,R.loaiVatThe,R.huongBay,R.doCao,R.nghiNgoQuenThuoc?"Có (người dân tích xác nhận)":"Không",R.soDienThoai||"Ẩn danh",R.mediaUrl&&!R.mediaUrl.startsWith("data:")?R.mediaUrl:R.mediaName||"",R.trangThai]),A="\uFEFF"+[z,...h].map(R=>R.map(_).join(",")).join(`\r
-`),M=new Blob([A],{type:"text/csv;charset=utf-8;"}),V=URL.createObjectURL(M),P=document.createElement("a"),K=new Date().toISOString().slice(0,10);P.href=V,P.download=`Bao-cao-UAV-${K}.csv`,document.body.appendChild(P),P.click(),document.body.removeChild(P),URL.revokeObjectURL(V)}function Yv({id:y,active:z}){const _=z?"#E9C46A":"#1B4332";return y==="flycam_nho"?f.jsxs("svg",{className:"w-9 h-9 shrink-0",viewBox:"0 0 48 48",fill:"none","aria-hidden":"true",children:[f.jsx("circle",{cx:"11",cy:"11",r:"6",stroke:_,strokeWidth:"2.8"}),f.jsx("circle",{cx:"37",cy:"11",r:"6",stroke:_,strokeWidth:"2.8"}),f.jsx("circle",{cx:"11",cy:"37",r:"6",stroke:_,strokeWidth:"2.8"}),f.jsx("circle",{cx:"37",cy:"37",r:"6",stroke:_,strokeWidth:"2.8"}),f.jsx("path",{d:"M15.5 15.5L21 21M32.5 15.5L27 21M15.5 32.5L21 27M32.5 32.5L27 27",stroke:_,strokeWidth:"3",strokeLinecap:"round"}),f.jsx("rect",{x:"19",y:"19",width:"10",height:"10",rx:"2.5",fill:_})]}):y==="uav_co_lon"?f.jsxs("svg",{className:"w-9 h-9 shrink-0",viewBox:"0 0 48 48",fill:"none","aria-hidden":"true",children:[f.jsx("path",{d:"M6 16H42",stroke:_,strokeWidth:"3.2",strokeLinecap:"round"}),f.jsx("circle",{cx:"9",cy:"12",r:"4",stroke:_,strokeWidth:"2.5"}),f.jsx("circle",{cx:"24",cy:"10",r:"4",stroke:_,strokeWidth:"2.5"}),f.jsx("circle",{cx:"39",cy:"12",r:"4",stroke:_,strokeWidth:"2.5"}),f.jsx("rect",{x:"17",y:"18",width:"14",height:"13",rx:"3",stroke:_,strokeWidth:"2.8",fill:z?"rgba(233,196,106,0.2)":"rgba(27,67,50,0.08)"}),f.jsx("path",{d:"M14 36H34M19 31L16 36M29 31L32 36",stroke:_,strokeWidth:"2.8",strokeLinecap:"round"})]}):f.jsx(yv,{className:"w-9 h-9 shrink-0",style:{color:_}})}function E0({id:y}){switch(y){case"Bắc":return f.jsx(Ig,{className:"w-6 h-6"});case"Nam":return f.jsx(Jg,{className:"w-6 h-6"});case"Đông":return f.jsx(kg,{className:"w-6 h-6"});case"Tây":return f.jsx(z0,{className:"w-6 h-6"});default:return f.jsx(C0,{className:"w-5 h-5"})}}function Vv(){const[y,z]=tt.useState(""),[_,h]=tt.useState(!1),[A,M]=tt.useState(null),[V,P]=tt.useState(!1),[K,R]=tt.useState(""),[C,N]=tt.useState(""),[H,mt]=tt.useState(""),[Et,zt]=tt.useState(""),[L,qt]=tt.useState(null),[Ut,bl]=tt.useState(!1),[Gt,Kt]=tt.useState(""),[Rt,k]=tt.useState(!1),[nt,il]=tt.useState(""),[Ht,Vt]=tt.useState(!1),[E,F]=tt.useState(""),[St,_t]=tt.useState(null),j=tt.useRef(null),Q=tt.useRef(null),Z=ou(),vt=()=>{if(R(""),!navigator.geolocation){R("Thiết bị không hỗ trợ định vị GPS. Bà con vui lòng chọn Thôn / Khu phố bên dưới.");return}P(!0),navigator.geolocation.getCurrentPosition(Y=>{M({lat:Number(Y.coords.latitude.toFixed(6)),lng:Number(Y.coords.longitude.toFixed(6)),accuracy:Math.round(Y.coords.accuracy||0)}),P(!1)},Y=>{P(!1),Y.code===1?R('Chưa cấp quyền vị trí. Bà con hãy bấm "Cho phép" hoặc chọn Thôn / Khu phố bên dưới.'):R("Không lấy được tín hiệu GPS lúc này. Bà con vui lòng chọn Thôn / Khu phố bên dưới.")},{enableHighAccuracy:!0,timeout:12e3,maximumAge:3e4})},ft=async Y=>{var T;const o=(T=Y.target.files)==null?void 0:T[0];if(Y.target.value="",!!o){Kt(""),bl(!0);try{const B=await Rv(o);qt(B)}catch(B){Kt(B.message||"Không thể xử lý tệp đã chọn.")}finally{bl(!1)}}},xl=()=>{z(""),M(null),R(""),N(""),mt(""),zt(""),qt(null),Kt(""),k(!1),il(""),F(""),_t(null),window.scrollTo({top:0,behavior:"smooth"})},Yl=async Y=>{var o,T;if(Y.preventDefault(),F(""),!y.trim()&&!A){F("Vui lòng lấy tọa độ GPS hoặc nhập Thôn / Khu phố / địa chỉ nơi phát hiện.");return}if(!C){F("Vui lòng chọn Loại vật thể bay.");return}if(!H){F("Vui lòng chọn Hướng bay của vật thể.");return}if(!Et){F("Vui lòng chọn Độ cao ước lượng.");return}Vt(!0);try{const B=await wv({thon:y.trim(),lat:(o=A==null?void 0:A.lat)!=null?o:"",lng:(T=A==null?void 0:A.lng)!=null?T:"",loaiVatThe:C,huongBay:H,doCao:Et,nghiNgoQuenThuoc:Rt,soDienThoai:nt,media:L});_t(B),window.scrollTo({top:0,behavior:"smooth"})}catch(B){F(B.message||"Gửi tin báo chưa thành công. Vui lòng thử lại hoặc gọi thẳng Trực ban Quân sự xã.")}finally{Vt(!1)}};return f.jsxs("div",{className:"min-h-screen bg-[#F8F9FA] flex flex-col",children:[f.jsx("header",{className:"bg-[#1B4332] text-white border-b-4 border-[#E9C46A] shadow-md",children:f.jsxs("div",{className:"max-w-xl mx-auto px-4 pt-4 pb-5",children:[f.jsxs("div",{className:"flex items-center gap-3",children:[f.jsx("div",{className:"w-13 h-13 rounded-full bg-[#122D21] border-2 border-[#E9C46A] flex items-center justify-center shrink-0 shadow-sm overflow-hidden p-0.5",children:_?f.jsx("svg",{className:"w-7 h-7",viewBox:"0 0 24 24",fill:"#E9C46A","aria-hidden":"true",children:f.jsx("path",{d:"M12 2.5l2.85 5.78 6.38.93-4.61 4.5 1.09 6.35L12 17.06l-5.71 3 1.09-6.35-4.61-4.5 6.38-.93L12 2.5z"})}):f.jsx("img",{src:Nt.LOGO_PATH,alt:Nt.TEN_DON_VI,onError:()=>h(!0),className:"w-full h-full object-contain"})}),f.jsxs("div",{className:"min-w-0",children:[f.jsx("p",{className:"text-xs sm:text-sm font-semibold tracking-wide text-[#E9C46A] uppercase",children:Nt.TEN_DON_VI}),f.jsx("h1",{className:"text-lg sm:text-xl font-extrabold leading-tight tracking-tight mt-0.5",children:"BÁO TIN NHANH VẬT THỂ BAY LẠ / UAV"})]})]}),f.jsxs("div",{className:"mt-4",children:[f.jsxs("a",{href:`tel:${Nt.SO_DIEN_THOAI_TRUC_BAN}`,className:"w-full flex items-center justify-center gap-3 bg-[#D62828] hover:bg-[#B01E1E] active:scale-[0.99] text-white font-extrabold text-base sm:text-lg py-3.5 px-4 rounded-xl shadow-md border-2 border-white/25 transition",children:[f.jsx(Li,{className:"w-6 h-6 shrink-0"}),f.jsxs("span",{className:"text-center",children:["GỌI TRỰC BAN QUÂN SỰ XÃ (",Nt.SO_DIEN_THOAI_HIEN_THI,")"]})]}),f.jsx("p",{className:"text-center text-xs sm:text-sm text-white/85 mt-1.5",children:"Bấm 1 chạm để gọi ngay nếu tình huống khẩn cấp hoặc ngại điền biểu mẫu"})]})]})}),f.jsxs("main",{className:"flex-1 max-w-xl w-full mx-auto px-4 py-5",children:[Z&&f.jsxs("div",{className:"mb-4 rounded-xl border border-[#C9A23F] bg-[#E9C46A]/20 px-4 py-2.5 text-sm text-[#1B4332] flex items-start gap-2.5",children:[f.jsx(Ev,{className:"w-5 h-5 shrink-0 mt-0.5 text-[#1B4332]"}),f.jsxs("div",{children:[f.jsx("span",{className:"font-bold",children:"Đang chạy Chế độ Demo:"})," Dữ liệu tạm lưu trên trình duyệt này. Khi gắn link Google Apps Script vào ",f.jsx("code",{className:"font-mono text-xs bg-white/80 px-1 py-0.5 rounded",children:"src/config.js"}),", tin báo sẽ tự động đồng bộ về Google Sheets & Drive."]})]}),St?f.jsxs("section",{className:"bg-white rounded-2xl shadow-sm border-2 border-[#1B4332] p-6 text-center space-y-5",children:[f.jsx("div",{className:"w-16 h-16 rounded-full bg-[#1B4332]/10 text-[#1B4332] flex items-center justify-center mx-auto",children:f.jsx(Rs,{className:"w-11 h-11"})}),f.jsxs("div",{children:[f.jsx("h2",{className:"text-2xl font-extrabold text-[#1B4332]",children:"ĐÃ TIẾP NHẬN TIN BÁO!"}),f.jsxs("p",{className:"text-base text-slate-700 mt-1.5",children:["Cảm ơn bà con đã kịp thời cung cấp thông tin cho ",Nt.TEN_DON_VI,"."]})]}),f.jsxs("div",{className:"bg-[#F8F9FA] border border-slate-200 rounded-xl p-4 text-left space-y-2 text-base",children:[f.jsxs("div",{className:"flex justify-between gap-2 pb-2 border-b border-slate-200",children:[f.jsx("span",{className:"text-slate-600",children:"Mã tin báo:"}),f.jsx("span",{className:"font-mono font-extrabold text-[#1B4332] text-lg",children:St.id})]}),f.jsxs("div",{className:"flex justify-between gap-2",children:[f.jsx("span",{className:"text-slate-600",children:"Thời gian:"}),f.jsx("span",{className:"font-semibold text-slate-900",children:Zi(St.record.timestamp)})]}),f.jsxs("div",{className:"flex justify-between gap-2",children:[f.jsx("span",{className:"text-slate-600",children:"Khu vực:"}),f.jsx("span",{className:"font-semibold text-slate-900 text-right",children:St.record.thon})]}),f.jsxs("div",{className:"flex justify-between gap-2",children:[f.jsx("span",{className:"text-slate-600",children:"Vật thể:"}),f.jsx("span",{className:"font-semibold text-slate-900 text-right",children:St.record.loaiVatThe})]}),f.jsxs("div",{className:"flex justify-between gap-2",children:[f.jsx("span",{className:"text-slate-600",children:"Hướng / Độ cao:"}),f.jsxs("span",{className:"font-semibold text-slate-900 text-right",children:[St.record.huongBay," • ",St.record.doCao]})]})]}),f.jsxs("div",{className:"space-y-3 pt-1",children:[f.jsx("button",{type:"button",onClick:xl,className:"w-full py-4 px-5 rounded-xl bg-[#1B4332] hover:bg-[#122D21] text-white font-bold text-lg shadow-sm transition cursor-pointer",children:"Quay lại / Gửi tin báo mới"}),f.jsxs("a",{href:`tel:${Nt.SO_DIEN_THOAI_TRUC_BAN}`,className:"w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#D62828] hover:bg-[#B01E1E] text-white font-bold text-lg shadow-sm transition",children:[f.jsx(Li,{className:"w-5 h-5"}),"Gọi Trực ban khẩn cấp (",Nt.SO_DIEN_THOAI_HIEN_THI,")"]})]})]}):f.jsxs("form",{onSubmit:Yl,className:"space-y-5",noValidate:!0,children:[f.jsxs("section",{className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4",children:[f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"1"}),f.jsx("h2",{className:"text-lg font-bold text-[#1B4332]",children:"Vị trí phát hiện"})]}),f.jsx("button",{type:"button",onClick:vt,disabled:V,className:"w-full flex items-center justify-center gap-2.5 py-4 px-4 rounded-xl bg-[#1B4332] hover:bg-[#122D21] active:scale-[0.99] disabled:opacity-70 text-white font-bold text-lg shadow-sm transition cursor-pointer",children:V?f.jsxs(f.Fragment,{children:[f.jsx(su,{className:"w-6 h-6 animate-spin"}),"Đang lấy tọa độ GPS..."]}):f.jsxs(f.Fragment,{children:[f.jsx(ws,{className:"w-6 h-6 text-[#E9C46A]"}),A?"Cập nhật lại tọa độ GPS":"Lấy tọa độ GPS tự động"]})}),A&&f.jsxs("div",{className:"rounded-xl bg-[#1B4332]/5 border border-[#1B4332]/25 p-3.5 text-base space-y-1.5",children:[f.jsxs("div",{className:"flex items-center justify-between gap-2",children:[f.jsxs("span",{className:"font-bold text-[#1B4332] flex items-center gap-1.5",children:[f.jsx(mv,{className:"w-4 h-4"}),"Đã lấy được tọa độ GPS"]}),A.accuracy>0&&f.jsxs("span",{className:"text-xs font-medium text-slate-600 bg-white px-2 py-0.5 rounded-full border border-slate-200",children:["Sai số ~",A.accuracy,"m"]})]}),f.jsxs("p",{className:"font-mono text-sm sm:text-base text-slate-800",children:["Vĩ độ: ",f.jsx("strong",{children:A.lat})," | Kinh độ: ",f.jsx("strong",{children:A.lng})]}),f.jsxs("a",{href:`https://maps.google.com/?q=${A.lat},${A.lng}`,target:"_blank",rel:"noreferrer",className:"inline-flex items-center gap-1.5 text-sm font-bold text-[#1B4332] underline underline-offset-2",children:["Xem vị trí trên Google Maps",f.jsx(Bs,{className:"w-4 h-4"})]})]}),K&&f.jsx("p",{className:"text-sm font-medium text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5",children:K}),f.jsxs("div",{children:[f.jsxs("label",{htmlFor:"thon-input",className:"block text-base font-semibold text-slate-800 mb-1.5",children:["Thôn / Khu phố / Địa chỉ phát hiện ",f.jsx("span",{className:"text-[#1B4332]",children:"*"})]}),f.jsx("input",{id:"thon-input",type:"text",value:y,onChange:Y=>z(Y.target.value),placeholder:"Nhập tên thôn, khu phố hoặc địa chỉ cụ thể...",className:"w-full h-14 px-4 rounded-xl border-2 border-slate-300 focus:border-[#1B4332] focus:outline-none bg-white text-lg font-medium text-slate-900 placeholder:text-slate-400"})]})]}),f.jsxs("section",{className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5",children:[f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"2"}),f.jsxs("h2",{className:"text-lg font-bold text-[#1B4332]",children:["Loại vật thể phát hiện ",f.jsx("span",{className:"text-slate-500 font-normal text-base",children:"(Chọn 1)"})]})]}),f.jsx("div",{className:"space-y-3",children:Mv.map(Y=>{const o=C===Y.label;return f.jsxs("button",{type:"button",onClick:()=>N(Y.label),className:`w-full text-left p-4 rounded-xl border-2 flex items-center gap-3.5 transition cursor-pointer ${o?"bg-[#1B4332] text-white border-[#E9C46A] shadow-sm":"bg-[#F8F9FA] text-slate-900 border-slate-300 hover:border-[#1B4332]"}`,children:[f.jsx(Yv,{id:Y.id,active:o}),f.jsxs("div",{className:"flex-1 min-w-0",children:[f.jsx("div",{className:"text-lg font-bold leading-snug",children:Y.label}),f.jsx("div",{className:`text-sm mt-0.5 ${o?"text-white/85":"text-slate-600"}`,children:Y.description})]}),o&&f.jsx(Rs,{className:"w-6 h-6 text-[#E9C46A] shrink-0"})]},Y.id)})})]}),f.jsxs("section",{className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5",children:[f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"3"}),f.jsx("h2",{className:"text-lg font-bold text-[#1B4332]",children:"Hướng bay"})]}),f.jsx("div",{className:"grid grid-cols-2 gap-3",children:p0.slice(0,4).map(Y=>{const o=H===Y.id;return f.jsxs("button",{type:"button",onClick:()=>mt(Y.id),className:`min-h-[60px] px-3 py-3 rounded-xl border-2 flex items-center justify-center gap-2 text-lg font-bold transition cursor-pointer ${o?"bg-[#1B4332] text-white border-[#E9C46A] shadow-sm":"bg-[#F8F9FA] text-slate-900 border-slate-300 hover:border-[#1B4332]"}`,children:[f.jsx(E0,{id:Y.id}),f.jsx("span",{children:Y.short})]},Y.id)})}),(()=>{const Y=p0[4],o=H===Y.id;return f.jsxs("button",{type:"button",onClick:()=>mt(Y.id),className:`w-full min-h-[58px] px-4 py-3 rounded-xl border-2 flex items-center justify-center gap-2.5 text-lg font-bold transition cursor-pointer ${o?"bg-[#1B4332] text-white border-[#E9C46A] shadow-sm":"bg-[#F8F9FA] text-slate-900 border-slate-300 hover:border-[#1B4332]"}`,children:[f.jsx(E0,{id:Y.id}),f.jsx("span",{children:Y.label})]})})()]}),f.jsxs("section",{className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5",children:[f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"4"}),f.jsx("h2",{className:"text-lg font-bold text-[#1B4332]",children:"Độ cao ước lượng"})]}),f.jsx("div",{className:"space-y-2.5",children:Cv.map(Y=>{const o=Et===Y.id;return f.jsxs("button",{type:"button",onClick:()=>zt(Y.id),className:`w-full text-left px-4 py-3.5 rounded-xl border-2 flex items-center justify-between gap-3 transition cursor-pointer ${o?"bg-[#1B4332] text-white border-[#E9C46A] shadow-sm":"bg-[#F8F9FA] text-slate-900 border-slate-300 hover:border-[#1B4332]"}`,children:[f.jsxs("div",{children:[f.jsx("div",{className:"text-lg font-bold",children:Y.label}),f.jsx("div",{className:`text-sm ${o?"text-white/85":"text-slate-600"}`,children:Y.sub})]}),o&&f.jsx(Rs,{className:"w-6 h-6 text-[#E9C46A] shrink-0"})]},Y.id)})})]}),f.jsxs("section",{className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5",children:[f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"5"}),f.jsxs("h2",{className:"text-lg font-bold text-[#1B4332]",children:["Chụp ảnh / Quay video ",f.jsx("span",{className:"text-slate-500 font-normal text-base",children:"(Nếu kịp)"})]})]}),f.jsx("input",{ref:j,type:"file",accept:"image/*,video/*",capture:"environment",onChange:ft,className:"hidden"}),f.jsx("input",{ref:Q,type:"file",accept:"image/*,video/*",onChange:ft,className:"hidden"}),L?f.jsxs("div",{className:"rounded-xl border border-slate-200 bg-[#F8F9FA] p-3 space-y-2.5",children:[L.kind==="image"?f.jsx("img",{src:L.dataUrl,alt:"Ảnh đính kèm",className:"w-full max-h-64 object-contain rounded-lg bg-black/5"}):f.jsx("video",{src:L.dataUrl,controls:!0,className:"w-full max-h-64 rounded-lg bg-black"}),f.jsxs("div",{className:"flex items-center justify-between gap-2 text-sm",children:[f.jsx("div",{className:"text-slate-700",children:L.kind==="image"?f.jsxs("span",{children:["Đã nén ảnh:"," ",f.jsx("strong",{children:Vi(L.originalSize)})," →"," ",f.jsx("strong",{className:"text-[#1B4332]",children:Vi(L.compressedSize)})]}):f.jsxs("span",{children:["Video đính kèm (",Vi(L.compressedSize),L.duration?`, ~${L.duration}s`:"",")"]})}),f.jsxs("button",{type:"button",onClick:()=>qt(null),className:"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold cursor-pointer",children:[f.jsx(Av,{className:"w-4 h-4"}),"Xóa"]})]}),L.warning&&f.jsx("p",{className:"text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2",children:L.warning})]}):f.jsxs("div",{className:"space-y-2.5",children:[f.jsx("button",{type:"button",onClick:()=>{var Y;return(Y=j.current)==null?void 0:Y.click()},disabled:Ut,className:"w-full py-5 px-4 rounded-xl border-2 border-dashed border-[#1B4332] bg-[#1B4332]/5 hover:bg-[#1B4332]/10 text-[#1B4332] font-bold text-lg flex flex-col items-center justify-center gap-2 transition cursor-pointer",children:Ut?f.jsxs(f.Fragment,{children:[f.jsx(su,{className:"w-8 h-8 animate-spin"}),f.jsx("span",{children:"Đang nén ảnh / xử lý tệp..."})]}):f.jsxs(f.Fragment,{children:[f.jsx(tv,{className:"w-9 h-9"}),f.jsx("span",{children:"Bấm để mở Camera chụp ảnh / quay video"}),f.jsx("span",{className:"text-sm font-normal text-slate-600",children:"Ảnh tự động nén nhẹ cho 4G • Video khuyến nghị 5–10 giây"})]})}),f.jsxs("button",{type:"button",onClick:()=>{var Y;return(Y=Q.current)==null?void 0:Y.click()},disabled:Ut,className:"w-full py-3 px-4 rounded-xl border border-slate-300 bg-[#F8F9FA] hover:bg-slate-100 text-slate-700 font-semibold text-base flex items-center justify-center gap-2 transition cursor-pointer",children:[f.jsx(fu,{className:"w-5 h-5"}),"Hoặc chọn ảnh / video có sẵn trong điện thoại"]})]}),Gt&&f.jsx("p",{className:"text-sm font-medium text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5",children:Gt})]}),f.jsxs("section",{className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3",children:[f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"6"}),f.jsx("h2",{className:"text-lg font-bold text-[#1B4332]",children:"Xác minh sơ bộ"})]}),f.jsxs("label",{className:"flex items-start gap-3.5 p-3.5 rounded-xl border-2 border-slate-200 bg-[#F8F9FA] cursor-pointer select-none",children:[f.jsx("input",{type:"checkbox",checked:Rt,onChange:Y=>k(Y.target.checked),className:"w-6 h-6 mt-0.5 accent-[#1B4332] rounded shrink-0 cursor-pointer"}),f.jsx("span",{className:"text-base font-semibold text-slate-800 leading-snug",children:"Có phải máy bay phun thuốc / flycam quay phim quen thuộc không?"})]}),Rt&&f.jsxs("div",{className:"rounded-xl border-2 border-[#E9C46A] bg-[#E9C46A]/20 p-3.5 flex items-start gap-2.5 text-sm sm:text-base text-slate-900",children:[f.jsx(Qi,{className:"w-6 h-6 text-[#9A6F08] shrink-0 mt-0.5"}),f.jsxs("div",{children:[f.jsx("p",{className:"font-bold text-[#1B4332]",children:"Lưu ý tránh báo nhầm:"}),f.jsx("p",{className:"mt-0.5",children:"Nếu đây là máy bay phun thuốc nông nghiệp hoặc flycam quay phim quen thuộc của người dân địa phương đang hoạt động bình thường, bà con cân nhắc không cần gửi báo tin. Nếu vẫn thấy biểu hiện bất thường (bay ban đêm, bay vào khu vực cấm...), bà con cứ gửi để Trực ban kiểm tra."})]})]})]}),f.jsxs("section",{className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3",children:[f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"7"}),f.jsxs("h2",{className:"text-lg font-bold text-[#1B4332]",children:["Số điện thoại liên hệ ",f.jsx("span",{className:"text-slate-500 font-normal text-base",children:"(Không bắt buộc)"})]})]}),f.jsx("input",{type:"tel",inputMode:"tel",value:nt,onChange:Y=>il(Y.target.value),placeholder:"Nhập số điện thoại để Trực ban gọi xác minh nếu cần",className:"w-full h-14 px-4 rounded-xl border-2 border-slate-300 focus:border-[#1B4332] focus:outline-none bg-white text-lg text-slate-900 placeholder:text-slate-400"}),f.jsxs("p",{className:"text-sm font-medium text-[#1B4332] flex items-center gap-2",children:[f.jsx(M0,{className:"w-4 h-4 shrink-0"}),"Thông tin người báo được bảo mật tuyệt đối."]})]}),E&&f.jsxs("div",{role:"alert",className:"rounded-xl border-2 border-amber-500 bg-amber-50 px-4 py-3.5 text-base font-semibold text-amber-950 flex items-start gap-2.5",children:[f.jsx(Qi,{className:"w-6 h-6 shrink-0 text-amber-700 mt-0.5"}),f.jsx("span",{children:E})]}),f.jsx("div",{className:"pt-1 pb-4",children:f.jsx("button",{type:"submit",disabled:Ht,className:"w-full py-4.5 px-6 rounded-2xl bg-[#1B4332] hover:bg-[#122D21] active:scale-[0.99] disabled:opacity-70 text-white font-extrabold text-xl tracking-wide shadow-lg border-b-4 border-[#E9C46A] flex items-center justify-center gap-3 transition cursor-pointer",children:Ht?f.jsxs(f.Fragment,{children:[f.jsx(su,{className:"w-6 h-6 animate-spin"}),"ĐANG GỬI TIN BÁO..."]}):f.jsxs(f.Fragment,{children:[f.jsx(Nv,{className:"w-6 h-6 text-[#E9C46A]"}),"GỬI BÁO TIN NGAY"]})})})]})]}),f.jsx("footer",{className:"bg-white border-t border-slate-200 py-4 px-4 mt-auto",children:f.jsxs("div",{className:"max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-600",children:[f.jsxs("div",{className:"flex items-center gap-1.5 font-medium",children:[f.jsx(pv,{className:"w-4 h-4 text-[#1B4332]"}),f.jsx("span",{children:Nt.TEN_DON_VI})]}),f.jsx("a",{href:"#admin",className:"text-slate-500 hover:text-[#1B4332] underline underline-offset-2 font-medium",children:"Cán bộ Trực ban đăng nhập"})]})})]})}const _0={"Mới tiếp nhận":"bg-amber-100 text-amber-950 border-amber-400","Đang xác minh":"bg-blue-100 text-blue-950 border-blue-400","Đã xử lý":"bg-emerald-100 text-emerald-950 border-emerald-400","Báo nhầm":"bg-slate-200 text-slate-800 border-slate-400"};function Lv(){const[y,z]=tt.useState(""),[_,h]=tt.useState(""),[A,M]=tt.useState(""),[V,P]=tt.useState([]),[K,R]=tt.useState(!1),[C,N]=tt.useState(""),[H,mt]=tt.useState(""),[Et,zt]=tt.useState(""),[L,qt]=tt.useState(""),[Ut,bl]=tt.useState(""),[Gt,Kt]=tt.useState(null),Rt=ou(),k=async E=>{R(!0),N("");try{const F=await T0(E);P(F.reports||[])}catch(F){N(F.message||"Không thể tải danh sách tin báo.")}finally{R(!1)}};tt.useEffect(()=>{_&&k(_)},[_]);const nt=async E=>{E.preventDefault(),M("");const F=y.trim();if(!F){M("Vui lòng nhập mã PIN trực ban.");return}if(Rt&&F!==String(Nt.MA_PIN_TRUC_BAN)){M("Mã PIN không chính xác.");return}if(!Rt){R(!0);try{const St=await T0(F);h(F),P(St.reports||[])}catch(St){M(St.message||"Mã PIN không đúng hoặc lỗi kết nối máy chủ.")}finally{R(!1)}return}h(F)},il=async(E,F)=>{mt(E);try{await qv(E,F,_),P(St=>St.map(_t=>_t.id===E?{..._t,trangThai:F}:_t))}catch(St){alert(St.message||"Cập nhật trạng thái thất bại.")}finally{mt("")}},Ht=tt.useMemo(()=>{const E=Et.trim().toLowerCase();return V.filter(F=>{if(E&&!String(F.thon||"").toLowerCase().includes(E)||Ut&&F.trangThai!==Ut)return!1;if(L){const St=new Date(F.timestamp);if(!Number.isNaN(St.getTime())&&`${St.getFullYear()}-${String(St.getMonth()+1).padStart(2,"0")}-${String(St.getDate()).padStart(2,"0")}`!==L)return!1}return!0})},[V,Et,Ut,L]),Vt=tt.useMemo(()=>({total:V.length,moi:V.filter(E=>E.trangThai==="Mới tiếp nhận").length,xacMinh:V.filter(E=>E.trangThai==="Đang xác minh").length,daXuLy:V.filter(E=>E.trangThai==="Đã xử lý").length}),[V]);return _?f.jsxs("div",{className:"min-h-screen bg-[#F8F9FA] flex flex-col",children:[f.jsx("header",{className:"bg-[#1B4332] text-white border-b-4 border-[#E9C46A] shadow-sm",children:f.jsxs("div",{className:"max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3",children:[f.jsxs("div",{className:"flex items-center gap-3",children:[f.jsx("div",{className:"w-11 h-11 rounded-full bg-[#122D21] border-2 border-[#E9C46A] flex items-center justify-center shrink-0 overflow-hidden p-0.5",children:f.jsx("img",{src:Nt.LOGO_PATH,alt:Nt.TEN_DON_VI,className:"w-full h-full object-contain"})}),f.jsxs("div",{children:[f.jsxs("div",{className:"flex items-center gap-2 flex-wrap",children:[f.jsx("span",{className:"text-xs font-bold uppercase tracking-wide text-[#E9C46A]",children:Nt.TEN_DON_VI}),f.jsx("span",{className:"text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-white",children:Rt?"CHẾ ĐỘ DEMO (LOCAL)":"KẾT NỐI GOOGLE SHEETS"})]}),f.jsx("h1",{className:"text-base sm:text-lg font-extrabold leading-tight",children:"SỔ TRỰC BAN TIẾP NHẬN TIN BÁO UAV"})]})]}),f.jsxs("div",{className:"flex items-center gap-2 flex-wrap",children:[f.jsxs("button",{type:"button",onClick:()=>k(_),disabled:K,className:"inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition cursor-pointer",children:[f.jsx(C0,{className:`w-4 h-4 ${K?"animate-spin":""}`}),"Làm mới"]}),f.jsxs("button",{type:"button",onClick:()=>Gv(Ht),disabled:Ht.length===0,className:"inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E9C46A] hover:bg-[#C9A23F] disabled:opacity-50 text-[#122D21] text-sm font-extrabold transition cursor-pointer",children:[f.jsx(av,{className:"w-4 h-4"}),"Xuất báo cáo Excel (CSV)"]}),f.jsxs("a",{href:"#",onClick:()=>h(""),className:"inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#122D21] hover:bg-black/40 text-white/90 text-sm font-semibold transition",children:[f.jsx(rv,{className:"w-4 h-4"}),"Thoát"]})]})]})}),f.jsxs("main",{className:"flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5",children:[f.jsxs("section",{className:"grid grid-cols-2 lg:grid-cols-4 gap-3",children:[f.jsxs("div",{className:"bg-white rounded-xl border border-slate-200 p-4 shadow-xs",children:[f.jsx("p",{className:"text-xs font-bold uppercase text-slate-500",children:"Tổng số tin báo"}),f.jsx("p",{className:"text-3xl font-extrabold text-[#1B4332] mt-1",children:Vt.total})]}),f.jsxs("div",{className:"bg-white rounded-xl border-l-4 border-l-amber-500 border border-slate-200 p-4 shadow-xs",children:[f.jsx("p",{className:"text-xs font-bold uppercase text-amber-800",children:"Mới tiếp nhận"}),f.jsx("p",{className:"text-3xl font-extrabold text-amber-700 mt-1",children:Vt.moi})]}),f.jsxs("div",{className:"bg-white rounded-xl border-l-4 border-l-blue-600 border border-slate-200 p-4 shadow-xs",children:[f.jsx("p",{className:"text-xs font-bold uppercase text-blue-800",children:"Đang xác minh"}),f.jsx("p",{className:"text-3xl font-extrabold text-blue-700 mt-1",children:Vt.xacMinh})]}),f.jsxs("div",{className:"bg-white rounded-xl border-l-4 border-l-emerald-600 border border-slate-200 p-4 shadow-xs",children:[f.jsx("p",{className:"text-xs font-bold uppercase text-emerald-800",children:"Đã xử lý"}),f.jsx("p",{className:"text-3xl font-extrabold text-emerald-700 mt-1",children:Vt.daXuLy})]})]}),f.jsxs("section",{className:"bg-white rounded-xl border border-slate-200 p-4 shadow-xs",children:[f.jsxs("div",{className:"flex items-center gap-2 text-sm font-bold text-[#1B4332] mb-3",children:[f.jsx(iv,{className:"w-4 h-4"}),f.jsxs("span",{children:["Bộ lọc nhanh (",Ht.length," tin phù hợp)"]})]}),f.jsxs("div",{className:"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3",children:[f.jsx("input",{type:"text",value:Et,onChange:E=>zt(E.target.value),placeholder:"Tìm theo Thôn / Địa chỉ...",className:"h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:border-[#1B4332] focus:outline-none"}),f.jsx("input",{type:"date",value:L,onChange:E=>qt(E.target.value),className:"h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:border-[#1B4332] focus:outline-none"}),f.jsxs("select",{value:Ut,onChange:E=>bl(E.target.value),className:"h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:border-[#1B4332] focus:outline-none",children:[f.jsx("option",{value:"",children:"Tất cả Trạng thái"}),Hs.map(E=>f.jsx("option",{value:E,children:E},E))]}),f.jsx("button",{type:"button",onClick:()=>{zt(""),qt(""),bl("")},className:"h-11 px-4 rounded-lg border border-slate-300 bg-[#F8F9FA] hover:bg-slate-200 text-sm font-semibold text-slate-700 transition cursor-pointer",children:"Xóa bộ lọc"})]})]}),C&&f.jsx("div",{className:"rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm font-semibold text-amber-950",children:C}),K&&V.length===0?f.jsxs("div",{className:"bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-500",children:[f.jsx(su,{className:"w-8 h-8 animate-spin mx-auto text-[#1B4332] mb-2"}),"Đang tải danh sách tin báo..."]}):Ht.length===0?f.jsx("div",{className:"bg-white rounded-xl border border-slate-200 p-10 text-center text-slate-600",children:"Chưa có tin báo nào khớp với bộ lọc hiện tại."}):f.jsxs(f.Fragment,{children:[f.jsx("div",{className:"hidden lg:block bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden",children:f.jsx("div",{className:"overflow-x-auto",children:f.jsxs("table",{className:"w-full text-left border-collapse text-sm",children:[f.jsx("thead",{children:f.jsxs("tr",{className:"bg-[#1B4332] text-white text-xs uppercase tracking-wider",children:[f.jsx("th",{className:"py-3.5 px-4",children:"Thời gian / Mã tin"}),f.jsx("th",{className:"py-3.5 px-4",children:"Thôn / Tọa độ GPS"}),f.jsx("th",{className:"py-3.5 px-4",children:"Loại vật thể"}),f.jsx("th",{className:"py-3.5 px-4",children:"Hướng bay & Độ cao"}),f.jsx("th",{className:"py-3.5 px-4",children:"Ảnh / Video"}),f.jsx("th",{className:"py-3.5 px-4",children:"Liên hệ"}),f.jsx("th",{className:"py-3.5 px-4",children:"Trạng thái xử lý"})]})}),f.jsx("tbody",{className:"divide-y divide-slate-200",children:Ht.map(E=>f.jsxs("tr",{className:"hover:bg-slate-50 align-top",children:[f.jsxs("td",{className:"py-3.5 px-4 whitespace-nowrap",children:[f.jsx("div",{className:"font-bold text-slate-900",children:Zi(E.timestamp)}),f.jsx("div",{className:"font-mono text-xs text-slate-500 mt-0.5",children:E.id})]}),f.jsxs("td",{className:"py-3.5 px-4",children:[f.jsx("div",{className:"font-bold text-slate-900",children:E.thon}),E.mapsUrl?f.jsxs("a",{href:E.mapsUrl,target:"_blank",rel:"noreferrer",className:"inline-flex items-center gap-1 text-xs font-bold text-[#1B4332] hover:underline mt-1",children:[f.jsx(ws,{className:"w-3.5 h-3.5"}),"Mở Google Maps",f.jsx(Bs,{className:"w-3 h-3"})]}):f.jsx("span",{className:"text-xs text-slate-400",children:"Không có GPS"})]}),f.jsxs("td",{className:"py-3.5 px-4",children:[f.jsx("div",{className:"font-semibold text-slate-900",children:E.loaiVatThe}),E.nghiNgoQuenThuoc&&f.jsxs("span",{className:"inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-xs font-semibold",children:[f.jsx(Qi,{className:"w-3 h-3"}),"Có thể quen thuộc"]})]}),f.jsxs("td",{className:"py-3.5 px-4",children:[f.jsxs("div",{className:"font-medium text-slate-900",children:["Hướng: ",E.huongBay]}),f.jsxs("div",{className:"text-xs text-slate-600 mt-0.5",children:["Độ cao: ",E.doCao]})]}),f.jsx("td",{className:"py-3.5 px-4",children:E.mediaUrl?E.mediaUrl.startsWith("data:")?f.jsxs("button",{type:"button",onClick:()=>Kt(E),className:"inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1B4332]/10 hover:bg-[#1B4332]/20 text-[#1B4332] text-xs font-bold cursor-pointer",children:[f.jsx(fu,{className:"w-4 h-4"}),"Xem tệp"]}):f.jsxs("a",{href:E.mediaUrl,target:"_blank",rel:"noreferrer",className:"inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1B4332]/10 hover:bg-[#1B4332]/20 text-[#1B4332] text-xs font-bold",children:[f.jsx(fu,{className:"w-4 h-4"}),"Mở Drive",f.jsx(Bs,{className:"w-3 h-3"})]}):f.jsx("span",{className:"text-xs text-slate-400",children:"Không có"})}),f.jsx("td",{className:"py-3.5 px-4 whitespace-nowrap",children:E.soDienThoai?f.jsxs("a",{href:`tel:${E.soDienThoai}`,className:"inline-flex items-center gap-1 font-semibold text-[#1B4332] hover:underline",children:[f.jsx(Li,{className:"w-3.5 h-3.5"}),E.soDienThoai]}):f.jsx("span",{className:"text-xs text-slate-400",children:"Ẩn danh"})}),f.jsx("td",{className:"py-3.5 px-4",children:f.jsx("select",{value:E.trangThai,disabled:H===E.id,onChange:F=>il(E.id,F.target.value),className:`px-2.5 py-1.5 rounded-lg border text-xs font-bold focus:outline-none cursor-pointer ${_0[E.trangThai]||"bg-slate-100 text-slate-800 border-slate-300"}`,children:Hs.map(F=>f.jsx("option",{value:F,children:F},F))})})]},E.id))})]})})}),f.jsx("div",{className:"lg:hidden space-y-3",children:Ht.map(E=>f.jsxs("article",{className:"bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3",children:[f.jsxs("div",{className:"flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5",children:[f.jsxs("div",{children:[f.jsx("div",{className:"font-bold text-slate-900",children:Zi(E.timestamp)}),f.jsx("div",{className:"font-mono text-xs text-slate-500",children:E.id})]}),f.jsx("select",{value:E.trangThai,disabled:H===E.id,onChange:F=>il(E.id,F.target.value),className:`px-2.5 py-1.5 rounded-lg border text-xs font-bold focus:outline-none ${_0[E.trangThai]||"bg-slate-100 text-slate-800 border-slate-300"}`,children:Hs.map(F=>f.jsx("option",{value:F,children:F},F))})]}),f.jsxs("div",{className:"grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm",children:[f.jsxs("div",{children:[f.jsx("span",{className:"text-slate-500",children:"Khu vực: "}),f.jsx("strong",{className:"text-slate-900",children:E.thon})]}),f.jsxs("div",{children:[f.jsx("span",{className:"text-slate-500",children:"Vật thể: "}),f.jsx("strong",{className:"text-slate-900",children:E.loaiVatThe})]}),f.jsxs("div",{children:[f.jsx("span",{className:"text-slate-500",children:"Hướng bay: "}),f.jsx("strong",{className:"text-slate-900",children:E.huongBay})]}),f.jsxs("div",{children:[f.jsx("span",{className:"text-slate-500",children:"Độ cao: "}),f.jsx("strong",{className:"text-slate-900",children:E.doCao})]})]}),E.nghiNgoQuenThuoc&&f.jsxs("div",{className:"inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 text-xs font-semibold",children:[f.jsx(Qi,{className:"w-3.5 h-3.5"}),"Người báo nghi có thể là máy bay quen thuộc"]}),f.jsxs("div",{className:"flex flex-wrap items-center gap-2 pt-1",children:[E.mapsUrl&&f.jsxs("a",{href:E.mapsUrl,target:"_blank",rel:"noreferrer",className:"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B4332] text-white text-xs font-bold",children:[f.jsx(ws,{className:"w-3.5 h-3.5 text-[#E9C46A]"}),"Mở Google Maps"]}),E.mediaUrl&&(E.mediaUrl.startsWith("data:")?f.jsxs("button",{type:"button",onClick:()=>Kt(E),className:"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B4332]/10 text-[#1B4332] text-xs font-bold cursor-pointer",children:[f.jsx(fu,{className:"w-3.5 h-3.5"}),"Xem ảnh / video"]}):f.jsxs("a",{href:E.mediaUrl,target:"_blank",rel:"noreferrer",className:"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B4332]/10 text-[#1B4332] text-xs font-bold",children:[f.jsx(fu,{className:"w-3.5 h-3.5"}),"Mở ảnh trên Drive"]})),E.soDienThoai&&f.jsxs("a",{href:`tel:${E.soDienThoai}`,className:"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-800 text-xs font-bold",children:[f.jsx(Li,{className:"w-3.5 h-3.5 text-[#1B4332]"}),E.soDienThoai]})]})]},E.id))})]})]}),Gt&&f.jsx("div",{className:"fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4",onClick:()=>Kt(null),children:f.jsxs("div",{className:"bg-white rounded-2xl max-w-2xl w-full p-4 space-y-3 shadow-xl",onClick:E=>E.stopPropagation(),children:[f.jsxs("div",{className:"flex items-center justify-between gap-2",children:[f.jsxs("h3",{className:"font-bold text-[#1B4332]",children:["Tệp đính kèm — ",Gt.id]}),f.jsx("button",{type:"button",onClick:()=>Kt(null),className:"p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer",children:f.jsx(zv,{className:"w-5 h-5"})})]}),Gt.mediaUrl.startsWith("data:video")||Gt.mediaKind==="video"?f.jsx("video",{src:Gt.mediaUrl,controls:!0,className:"w-full max-h-[70vh] rounded-xl bg-black"}):f.jsx("img",{src:Gt.mediaUrl,alt:`Ảnh tin báo ${Gt.id}`,className:"w-full max-h-[70vh] object-contain rounded-xl bg-slate-100"})]})})]}):f.jsx("div",{className:"min-h-screen bg-[#F8F9FA] flex flex-col justify-center items-center px-4 py-8",children:f.jsxs("div",{className:"w-full max-w-md bg-white rounded-2xl shadow-md border-t-4 border-[#1B4332] p-6 sm:p-7 space-y-5",children:[f.jsxs("div",{className:"text-center space-y-2",children:[f.jsx("div",{className:"w-16 h-16 rounded-full bg-[#1B4332] border-2 border-[#E9C46A] flex items-center justify-center mx-auto overflow-hidden p-1",children:f.jsx("img",{src:Nt.LOGO_PATH,alt:Nt.TEN_DON_VI,className:"w-full h-full object-contain"})}),f.jsx("p",{className:"text-xs font-bold tracking-wider uppercase text-[#1B4332]",children:Nt.TEN_DON_VI}),f.jsx("h1",{className:"text-xl font-extrabold text-slate-900",children:"CỔNG CÁN BỘ TRỰC BAN"}),f.jsx("p",{className:"text-sm text-slate-600",children:"Khu vực nội bộ tiếp nhận & xử lý tin báo vật thể bay lạ / UAV"})]}),f.jsxs("form",{onSubmit:nt,className:"space-y-4",children:[f.jsxs("div",{children:[f.jsx("label",{htmlFor:"admin-pin",className:"block text-sm font-bold text-slate-800 mb-1.5",children:"Mã PIN đăng nhập"}),f.jsxs("div",{className:"relative",children:[f.jsx(M0,{className:"w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"}),f.jsx("input",{id:"admin-pin",type:"password",inputMode:"numeric",autoFocus:!0,value:y,onChange:E=>z(E.target.value),placeholder:"Nhập mã PIN trực ban",className:"w-full h-13 pl-11 pr-4 rounded-xl border-2 border-slate-300 focus:border-[#1B4332] focus:outline-none text-lg tracking-widest"})]})]}),A&&f.jsx("p",{className:"text-sm font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5",children:A}),f.jsxs("button",{type:"submit",disabled:K,className:"w-full py-3.5 rounded-xl bg-[#1B4332] hover:bg-[#122D21] disabled:opacity-70 text-white font-bold text-base shadow-sm flex items-center justify-center gap-2 transition cursor-pointer",children:[K&&f.jsx(su,{className:"w-5 h-5 animate-spin"}),"ĐĂNG NHẬP TRỰC BAN"]})]}),Rt&&f.jsxs("div",{className:"rounded-xl bg-[#E9C46A]/20 border border-[#C9A23F] px-3.5 py-2.5 text-xs sm:text-sm text-[#1B4332]",children:[f.jsx("strong",{children:"Chế độ Demo:"})," Mã PIN mặc định là"," ",f.jsx("code",{className:"font-mono font-bold bg-white px-1.5 py-0.5 rounded",children:Nt.MA_PIN_TRUC_BAN})," ","(chỉnh sửa trong ",f.jsx("code",{className:"font-mono",children:"src/config.js"}),")."]}),f.jsx("div",{className:"text-center pt-1",children:f.jsxs("a",{href:"#",className:"inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#1B4332]",children:[f.jsx(z0,{className:"w-4 h-4"}),"Quay về trang Báo tin Người dân"]})})]})})}function A0(){return window.location.hash.toLowerCase().startsWith("#admin")}function Qv(){const[y,z]=tt.useState(A0);return tt.useEffect(()=>{const _=()=>z(A0());return window.addEventListener("hashchange",_),()=>window.removeEventListener("hashchange",_)},[]),y?f.jsx(Lv,{}):f.jsx(Vv,{})}Yg.createRoot(document.getElementById("root")).render(f.jsx(Dg.StrictMode,{children:f.jsx(Qv,{})}));
+ */const jv=[["path",{d:"M18 6 6 18",key:"1bl5f8"}],["path",{d:"m6 6 12 12",key:"d8bk6v"}]],zv=Ct("x",jv),IcArrowUpRight=Ct("arrow-up-right",[["path",{d:"M7 7h10v10",key:"1t1n9f"}],["path",{d:"M7 17 17 7",key:"1vkiza"}]])
+,IcArrowDownRight=Ct("arrow-down-right",[["path",{d:"m7 7 10 10",key:"1fmybs"}],["path",{d:"M17 7v10H7",key:"6fjiku"}]])
+,IcArrowDownLeft=Ct("arrow-down-left",[["path",{d:"M17 7 7 17",key:"15tmo1"}],["path",{d:"M17 17H7V7",key:"1org7z"}]])
+,IcArrowUpLeft=Ct("arrow-up-left",[["path",{d:"M7 17V7h10",key:"11bw93"}],["path",{d:"M7 7 17 17",key:"1fmybs"}]])
+,IcUser=Ct("user",[["path",{d:"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2",key:"975kel"}],["circle",{cx:"12",cy:"7",r:"4",key:"17ys0d"}]])
+,IcUsers=Ct("users",[["path",{d:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",key:"1yyitq"}],["circle",{cx:"9",cy:"7",r:"4",key:"nufk8"}],["path",{d:"M22 21v-2a4 4 0 0 0-3-3.87",key:"kshegd"}],["path",{d:"M16 3.13a4 4 0 0 1 0 7.75",key:"1da9ce"}]])
+,IcUserPlus=Ct("user-plus",[["path",{d:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",key:"1yyitq"}],["circle",{cx:"9",cy:"7",r:"4",key:"nufk8"}],["line",{x1:"19",x2:"19",y1:"8",y2:"14",key:"1bvyxn"}],["line",{x1:"22",x2:"16",y1:"11",y2:"11",key:"1shjgl"}]])
+,IcKey=Ct("key-round",[["path",{d:"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z",key:"1s6t7t"}],["circle",{cx:"16.5",cy:"7.5",r:".5",fill:"currentColor",key:"w0ekpg"}]])
+,IcEye=Ct("eye",[["path",{d:"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",key:"1nclc0"}],["circle",{cx:"12",cy:"12",r:"3",key:"1v7zrd"}]])
+,IcEyeOff=Ct("eye-off",[["path",{d:"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49",key:"ct8e1f"}],["path",{d:"M14.084 14.158a3 3 0 0 1-4.242-4.242",key:"151rxh"}],["path",{d:"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",key:"13bj9a"}],["path",{d:"m2 2 20 20",key:"1ooewy"}]])
+,IcEdit=Ct("pencil",[["path",{d:"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",key:"1a8usu"}],["path",{d:"m15 5 4 4",key:"1mk7zo"}]])
+,Nt={
+  TEN_DON_VI:"BAN CHỈ HUY QUÂN SỰ XÃ THÁI TÂN",
+  LOGO_PATH:"./logo.png",
+  SO_DIEN_THOAI_TRUC_BAN:"0987654321",
+  SO_DIEN_THOAI_HIEN_THI:"0987.654.321",
+  DANH_SACH_THON:[
+    "Thôn 1 (Trung tâm)",
+    "Thôn 2 (Đồng Bãi)",
+    "Thôn 3 (Đồi Chè)",
+    "Thôn 4 (Bến Đò)",
+    "Thôn 5 (Tân Lập)",
+    "Khu phố Chợ Mới",
+    "Khu vực Giáp ranh / Ngoài đồng"
+  ],
+  GOOGLE_SCRIPT_URL:"https://script.google.com/macros/s/AKfycbyab3rf93APCHdKTUNNPdTJaGO1pZQqySQWlrBZJG2YqHGca3mwpLX06hcHjY_1RRV5QQ/exec",
+  MA_PIN_TRUC_BAN:"123456",
+  MEDIA:{
+    IMAGE_MAX_WIDTH:1280,
+    IMAGE_QUALITY:0.72,
+    VIDEO_RECOMMENDED_SECONDS:10,
+    VIDEO_MAX_MB:12
+  }
+},
+Mv=[
+  {id:"flycam_nho",label:"Flycam nhỏ",description:"4 cánh nhỏ, kích thước cỡ bàn tay đến nửa mét"},
+  {id:"uav_co_lon",label:"UAV cỡ lớn",description:"Giống máy bay phun thuốc nông nghiệp, sải cánh rộng"},
+  {id:"khong_ro",label:"Vật thể bay không rõ hình dáng",description:"Đèn nhấp nháy lạ, bay nhanh hoặc hình dạng bất thường"}
+],
+p0=[
+  {id:"Bắc",label:"Hướng Bắc",short:"Bắc"},
+  {id:"Đông Bắc",label:"Hướng Đông Bắc",short:"Đông Bắc"},
+  {id:"Đông",label:"Hướng Đông",short:"Đông"},
+  {id:"Đông Nam",label:"Hướng Đông Nam",short:"Đông Nam"},
+  {id:"Nam",label:"Hướng Nam",short:"Nam"},
+  {id:"Tây Nam",label:"Hướng Tây Nam",short:"Tây Nam"},
+  {id:"Tây",label:"Hướng Tây",short:"Tây"},
+  {id:"Tây Bắc",label:"Hướng Tây Bắc",short:"Tây Bắc"},
+  {id:"Đang bay vòng / đứng yên",label:"Đang bay vòng / đứng yên",short:"Bay vòng / đứng yên"}
+],
+Cv=[
+  {id:"Ngang mái nhà",label:"Ngang mái nhà",sub:"Bay rất thấp (dưới 15m)"},
+  {id:"Cao hơn ngọn cây",label:"Cao hơn ngọn cây",sub:"Tầm trung (khoảng 15m – 50m)"},
+  {id:"Rất cao",label:"Rất cao",sub:"Khó nhìn rõ chi tiết (trên 50m)"}
+],
+Hs=["Mới tiếp nhận","Đang xác minh","Đã xử lý","Báo nhầm"];
+
+/* === ACCOUNT & PERMISSION STORAGE === */
+const ACCOUNTS_STORAGE_KEY="bchqs_uav_accounts_v1";
+const DEFAULT_ADMIN_USERNAME="BCHQSThaitan";
+const DEFAULT_ADMIN_PASSWORD="123456";
+
+const PERMISSION_SECTIONS=[
+  {
+    key:"thongKe",
+    label:"Thống kê tổng quan",
+    desc:"Xem các thẻ số lượng tin báo (Tổng, Mới, Đang xác minh, Đã xử lý)",
+    options:[
+      {value:"none",label:"Không xem"},
+      {value:"view",label:"Chỉ xem"}
+    ]
+  },
+  {
+    key:"tinBao",
+    label:"Danh sách & Xử lý tin báo",
+    desc:"Xem danh sách tin báo, bản đồ GPS, ảnh/video và cập nhật trạng thái xử lý",
+    options:[
+      {value:"none",label:"Không xem"},
+      {value:"view",label:"Chỉ xem"},
+      {value:"edit",label:"Xem & Sửa"}
+    ]
+  },
+  {
+    key:"lienHe",
+    label:"Thông tin SĐT người báo",
+    desc:"Xem số điện thoại liên hệ của người dân gửi tin báo",
+    options:[
+      {value:"none",label:"Ẩn SĐT"},
+      {value:"view",label:"Chỉ xem"}
+    ]
+  },
+  {
+    key:"xuatBaoCao",
+    label:"Xuất báo cáo Excel (CSV)",
+    desc:"Tải xuống tệp Excel/CSV tổng hợp danh sách tin báo",
+    options:[
+      {value:"none",label:"Không phép"},
+      {value:"view",label:"Cho phép"}
+    ]
+  }
+];
+
+function createFullPermissions(){
+  return {thongKe:"view",tinBao:"edit",lienHe:"view",xuatBaoCao:"view"};
+}
+function createViewOnlyPermissions(){
+  return {thongKe:"view",tinBao:"view",lienHe:"view",xuatBaoCao:"view"};
+}
+function createEmptyPermissions(){
+  return {thongKe:"none",tinBao:"view",lienHe:"none",xuatBaoCao:"none"};
+}
+
+function getDefaultAdminAccount(){
+  return {
+    id:"admin-root",
+    username:DEFAULT_ADMIN_USERNAME,
+    password:DEFAULT_ADMIN_PASSWORD,
+    fullName:"Quản trị viên (Admin)",
+    unit:Nt.TEN_DON_VI,
+    role:"admin",
+    status:"approved",
+    permissions:createFullPermissions(),
+    createdAt:new Date().toISOString()
+  };
+}
+
+function loadAccounts(){
+  try{
+    const raw=localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+    if(!raw){
+      const init=[getDefaultAdminAccount()];
+      localStorage.setItem(ACCOUNTS_STORAGE_KEY,JSON.stringify(init));
+      return init;
+    }
+    const parsed=JSON.parse(raw);
+    if(!Array.isArray(parsed)||!parsed.some(a=>a&&a.role==="admin")){
+      const init=[getDefaultAdminAccount(),...(Array.isArray(parsed)?parsed:[])];
+      localStorage.setItem(ACCOUNTS_STORAGE_KEY,JSON.stringify(init));
+      return init;
+    }
+    return parsed;
+  }catch(e){
+    return [getDefaultAdminAccount()];
+  }
+}
+
+function saveAccounts(list){
+  localStorage.setItem(ACCOUNTS_STORAGE_KEY,JSON.stringify(list));
+}
+
+function getPermLabel(sectionKey,val){
+  const sec=PERMISSION_SECTIONS.find(s=>s.key===sectionKey);
+  if(!sec)return val;
+  const opt=sec.options.find(o=>o.value===val);
+  return opt?opt.label:val;
+}
+
+/* === MEDIA & REPORT HELPERS === */
+function Vi(y){
+  return !y||y===0?"0 KB":y<1024*1024?`${Math.max(1,Math.round(y/1024))} KB`:`${(y/(1024*1024)).toFixed(2)} MB`;
+}
+function Dv(y){
+  return new Promise((z,_)=>{
+    const h=new FileReader;
+    h.onerror=()=>_(new Error("Không thể đọc tệp hình ảnh."));
+    h.onload=A=>{
+      const M=new Image;
+      M.onerror=()=>_(new Error("Định dạng hình ảnh không hợp lệ."));
+      M.onload=()=>{
+        var L;
+        const V=Nt.MEDIA.IMAGE_MAX_WIDTH,P=Nt.MEDIA.IMAGE_QUALITY;
+        let{width:K,height:R}=M;
+        K>V&&(R=Math.round(R*V/K),K=V);
+        const C=document.createElement("canvas");
+        C.width=K,C.height=R,C.getContext("2d").drawImage(M,0,0,K,R);
+        const H=C.toDataURL("image/jpeg",P),mt=((L=H.split(",")[1])==null?void 0:L.length)||0,Et=Math.round(mt*3/4),zt=y.name.replace(/\.[^/.]+$/,"")||"uav-photo";
+        z({kind:"image",fileName:`${zt}.jpg`,mimeType:"image/jpeg",dataUrl:H,originalSize:y.size,compressedSize:Et,warning:null});
+      };
+      M.src=A.target.result;
+    };
+    h.readAsDataURL(y);
+  });
+}
+function Uv(y){
+  return new Promise((z,_)=>{
+    const h=Nt.MEDIA.VIDEO_MAX_MB*1024*1024;
+    if(y.size>h){
+      _(new Error(`Video quá lớn (${Vi(y.size)}). Vui lòng quay ngắn 5–10 giây (dưới ${Nt.MEDIA.VIDEO_MAX_MB} MB) để gửi nhanh qua 4G.`));
+      return;
+    }
+    const A=URL.createObjectURL(y),M=document.createElement("video");
+    M.preload="metadata";
+    const V=P=>{
+      URL.revokeObjectURL(A);
+      const K=new FileReader;
+      K.onerror=()=>_(new Error("Không thể đọc tệp video."));
+      K.onload=R=>{
+        let C=null;
+        P&&P>Nt.MEDIA.VIDEO_RECOMMENDED_SECONDS+2&&(C=`Video dài ${Math.round(P)} giây (khuyến nghị 5–10 giây để tải nhanh hơn).`);
+        z({kind:"video",fileName:y.name||"uav-video.mp4",mimeType:y.type||"video/mp4",dataUrl:R.target.result,originalSize:y.size,compressedSize:y.size,duration:P?Math.round(P):null,warning:C});
+      };
+      K.readAsDataURL(y);
+    };
+    M.onloadedmetadata=()=>V(M.duration);
+    M.onerror=()=>V(null);
+    M.src=A;
+  });
+}
+async function Rv(y){
+  if(!y)return null;
+  if(y.type.startsWith("image/"))return Dv(y);
+  if(y.type.startsWith("video/"))return Uv(y);
+  throw new Error("Chỉ hỗ trợ định dạng hình ảnh hoặc video ngắn.");
+}
+
+const Xi="bchqs_uav_reports_demo_v1";
+function ou(){return Nt.GOOGLE_SCRIPT_URL.trim()==="";}
+function Hv(){
+  const y=new Date,z=y.getFullYear(),_=String(y.getMonth()+1).padStart(2,"0"),h=String(y.getDate()).padStart(2,"0"),A=Math.floor(1e3+Math.random()*9e3);
+  return `UAV-${z}${_}${h}-${A}`;
+}
+function Bv(){
+  const y=Date.now();
+  return [
+    {id:"UAV-20261226-1042",timestamp:new Date(y-1500*1e3).toISOString(),thon:Nt.DANH_SACH_THON[0],lat:21.028511,lng:105.804817,mapsUrl:"https://maps.google.com/?q=21.028511,105.804817",loaiVatThe:"Flycam nhỏ",huongBay:"Đông Bắc",doCao:"Cao hơn ngọn cây",nghiNgoQuenThuoc:!1,soDienThoai:"0912345678",mediaUrl:"",mediaName:"",mediaKind:"",trangThai:"Mới tiếp nhận"},
+    {id:"UAV-20261226-0915",timestamp:new Date(y-10800*1e3).toISOString(),thon:Nt.DANH_SACH_THON[2],lat:21.031205,lng:105.812432,mapsUrl:"https://maps.google.com/?q=21.031205,105.812432",loaiVatThe:"UAV cỡ lớn",huongBay:"Đang bay vòng / đứng yên",doCao:"Rất cao",nghiNgoQuenThuoc:!1,soDienThoai:"",mediaUrl:"",mediaName:"",mediaKind:"",trangThai:"Đang xác minh"},
+    {id:"UAV-20261225-8821",timestamp:new Date(y-1560*60*1e3).toISOString(),thon:Nt.DANH_SACH_THON[3],lat:21.02491,lng:105.79912,mapsUrl:"https://maps.google.com/?q=21.02491,105.79912",loaiVatThe:"UAV cỡ lớn",huongBay:"Tây Nam",doCao:"Ngang mái nhà",nghiNgoQuenThuoc:!0,soDienThoai:"0978112233",mediaUrl:"",mediaName:"",mediaKind:"",trangThai:"Báo nhầm"}
+  ];
+}
+function Gs(){
+  try{
+    const y=localStorage.getItem(Xi);
+    if(!y){
+      const _=Bv();
+      return localStorage.setItem(Xi,JSON.stringify(_)),_;
+    }
+    const z=JSON.parse(y);
+    return Array.isArray(z)?z:[];
+  }catch(y){return [];}
+}
+function D0(y){
+  try{localStorage.setItem(Xi,JSON.stringify(y));}
+  catch(z){
+    const _=y.map((h,A)=>{
+      var M;
+      return A>4?{...h,mediaUrl:(M=h.mediaUrl)!=null&&M.startsWith("data:")?"":h.mediaUrl}:h;
+    });
+    localStorage.setItem(Xi,JSON.stringify(_));
+  }
+}
+async function wv(y){
+  var P,K,R,C,N,H,mt,Et;
+  const z=Hv(),_=new Date().toISOString(),h=y.lat&&y.lng?`https://maps.google.com/?q=${y.lat},${y.lng}`:"",A={
+    id:z,timestamp:_,thon:y.thon||"Chưa chọn thôn",lat:(P=y.lat)!=null?P:"",lng:(K=y.lng)!=null?K:"",mapsUrl:h,loaiVatThe:y.loaiVatThe,huongBay:y.huongBay,doCao:y.doCao,nghiNgoQuenThuoc:!!y.nghiNgoQuenThuoc,soDienThoai:((R=y.soDienThoai)==null?void 0:R.trim())||"",mediaUrl:"",mediaName:((C=y.media)==null?void 0:C.fileName)||"",mediaKind:((N=y.media)==null?void 0:N.kind)||"",trangThai:"Mới tiếp nhận"
+  };
+  if(ou()){
+    await new Promise(qt=>setTimeout(qt,450));
+    const zt=Gs(),L={...A,mediaUrl:((H=y.media)==null?void 0:H.dataUrl)||""};
+    return D0([L,...zt]),{ok:!0,id:z,mode:"demo",record:L};
+  }
+  const M=await fetch(Nt.GOOGLE_SCRIPT_URL,{
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action:"create",...A,mediaBase64:(mt=y.media)!=null&&mt.dataUrl?y.media.dataUrl.split(",")[1]:"",mediaMimeType:((Et=y.media)==null?void 0:Et.mimeType)||""})
+  });
+  if(!M.ok)throw new Error(`Máy chủ tiếp nhận phản hồi lỗi (${M.status}). Vui lòng gọi trực ban.`);
+  const V=await M.json();
+  if(!V.ok)throw new Error(V.error||"Không thể lưu tin báo. Vui lòng thử lại hoặc gọi trực ban.");
+  return {ok:!0,id:V.id||z,mode:"live",record:{...A,mediaUrl:V.mediaUrl||""}};
+}
+async function T0(y){
+  if(ou())return await new Promise(A=>setTimeout(A,200)),{ok:!0,mode:"demo",reports:Gs()};
+  const z=`${Nt.GOOGLE_SCRIPT_URL}?action=list&pin=${encodeURIComponent(y)}`,_=await fetch(z,{method:"GET"});
+  if(!_.ok)throw new Error(`Không thể tải dữ liệu từ Google Sheets (${_.status}).`);
+  const h=await _.json();
+  if(!h.ok)throw new Error(h.error||"Lỗi truy cập Google Sheets.");
+  return {ok:!0,mode:"live",reports:Array.isArray(h.reports)?h.reports:[]};
+}
+async function qv(y,z,_){
+  if(ou()){
+    const M=Gs().map(V=>V.id===y?{...V,trangThai:z}:V);
+    return D0(M),{ok:!0,mode:"demo"};
+  }
+  const h=await fetch(Nt.GOOGLE_SCRIPT_URL,{
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action:"updateStatus",pin:_,id:y,trangThai:z})
+  });
+  if(!h.ok)throw new Error(`Lỗi cập nhật trạng thái (${h.status}).`);
+  const A=await h.json();
+  if(!A.ok)throw new Error(A.error||"Không thể cập nhật trạng thái trên Google Sheets.");
+  return {ok:!0,mode:"live"};
+}
+function Zi(y){
+  if(!y)return"—";
+  const z=new Date(y);
+  return Number.isNaN(z.getTime())?y:z.toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"});
+}
+function Gv(y,canViewPhone){
+  const z=["Mã tin báo","Thời gian báo","Thôn / Khu phố","Vĩ độ (Lat)","Kinh độ (Lng)","Link Google Maps","Loại vật thể","Hướng bay","Độ cao ước lượng","Khả năng quen thuộc","SĐT người báo","Link ảnh / video","Trạng thái xử lý"];
+  const _=R=>`"${String(R!=null?R:"").replace(/"/g,'""')}"`;
+  const h=y.map(R=>[
+    R.id,Zi(R.timestamp),R.thon,R.lat,R.lng,R.mapsUrl,R.loaiVatThe,R.huongBay,R.doCao,
+    R.nghiNgoQuenThuoc?"Có (người dân tích xác nhận)":"Không",
+    canViewPhone?(R.soDienThoai||"Ẩn danh"):"Đã ẩn",
+    R.mediaUrl&&!R.mediaUrl.startsWith("data:")?R.mediaUrl:R.mediaName||"",
+    R.trangThai
+  ]);
+  const A="\uFEFF"+[z,...h].map(R=>R.map(_).join(",")).join("\r\n");
+  const M=new Blob([A],{type:"text/csv;charset=utf-8;"});
+  const V=URL.createObjectURL(M),P=document.createElement("a"),K=new Date().toISOString().slice(0,10);
+  P.href=V,P.download=`Bao-cao-UAV-${K}.csv`,document.body.appendChild(P),P.click(),document.body.removeChild(P),URL.revokeObjectURL(V);
+}
+
+/* === CITIZEN REPORT FORM === */
+function Yv({id:y,active:z}){
+  const _=z?"#E9C46A":"#1B4332";
+  return y==="flycam_nho"?f.jsxs("svg",{
+    className:"w-9 h-9 shrink-0",viewBox:"0 0 48 48",fill:"none","aria-hidden":"true",children:[
+      f.jsx("circle",{cx:"11",cy:"11",r:"6",stroke:_,strokeWidth:"2.8"}),
+      f.jsx("circle",{cx:"37",cy:"11",r:"6",stroke:_,strokeWidth:"2.8"}),
+      f.jsx("circle",{cx:"11",cy:"37",r:"6",stroke:_,strokeWidth:"2.8"}),
+      f.jsx("circle",{cx:"37",cy:"37",r:"6",stroke:_,strokeWidth:"2.8"}),
+      f.jsx("path",{d:"M15.5 15.5L21 21M32.5 15.5L27 21M15.5 32.5L21 27M32.5 32.5L27 27",stroke:_,strokeWidth:"3",strokeLinecap:"round"}),
+      f.jsx("rect",{x:"19",y:"19",width:"10",height:"10",rx:"2.5",fill:_})
+    ]
+  }):y==="uav_co_lon"?f.jsxs("svg",{
+    className:"w-9 h-9 shrink-0",viewBox:"0 0 48 48",fill:"none","aria-hidden":"true",children:[
+      f.jsx("path",{d:"M6 16H42",stroke:_,strokeWidth:"3.2",strokeLinecap:"round"}),
+      f.jsx("circle",{cx:"9",cy:"12",r:"4",stroke:_,strokeWidth:"2.5"}),
+      f.jsx("circle",{cx:"24",cy:"10",r:"4",stroke:_,strokeWidth:"2.5"}),
+      f.jsx("circle",{cx:"39",cy:"12",r:"4",stroke:_,strokeWidth:"2.5"}),
+      f.jsx("rect",{x:"17",y:"18",width:"14",height:"13",rx:"3",stroke:_,strokeWidth:"2.8",fill:z?"rgba(233,196,106,0.2)":"rgba(27,67,50,0.08)"}),
+      f.jsx("path",{d:"M14 36H34M19 31L16 36M29 31L32 36",stroke:_,strokeWidth:"2.8",strokeLinecap:"round"})
+    ]
+  }):f.jsx(yv,{className:"w-9 h-9 shrink-0",style:{color:_}});
+}
+
+function E0({id:y}){
+  switch(y){
+    case"Bắc":return f.jsx(Ig,{className:"w-6 h-6 shrink-0"});
+    case"Đông Bắc":return f.jsx(IcArrowUpRight,{className:"w-6 h-6 shrink-0"});
+    case"Đông":return f.jsx(kg,{className:"w-6 h-6 shrink-0"});
+    case"Đông Nam":return f.jsx(IcArrowDownRight,{className:"w-6 h-6 shrink-0"});
+    case"Nam":return f.jsx(Jg,{className:"w-6 h-6 shrink-0"});
+    case"Tây Nam":return f.jsx(IcArrowDownLeft,{className:"w-6 h-6 shrink-0"});
+    case"Tây":return f.jsx(z0,{className:"w-6 h-6 shrink-0"});
+    case"Tây Bắc":return f.jsx(IcArrowUpLeft,{className:"w-6 h-6 shrink-0"});
+    default:return f.jsx(C0,{className:"w-5 h-5 shrink-0"});
+  }
+}
+
+function Vv(){
+  const[y,z]=tt.useState(""),[_,h]=tt.useState(!1),[A,M]=tt.useState(null),[V,P]=tt.useState(!1),[K,R]=tt.useState(""),[C,N]=tt.useState(""),[H,mt]=tt.useState(""),[Et,zt]=tt.useState(""),[L,qt]=tt.useState(null),[Ut,bl]=tt.useState(!1),[Gt,Kt]=tt.useState(""),[Rt,k]=tt.useState(!1),[nt,il]=tt.useState(""),[Ht,Vt]=tt.useState(!1),[E,F]=tt.useState(""),[St,_t]=tt.useState(null),j=tt.useRef(null),Q=tt.useRef(null),Z=ou();
+  const vt=()=>{
+    if(R(""),!navigator.geolocation){
+      R("Thiết bị không hỗ trợ định vị GPS. Bà con vui lòng chọn Thôn / Khu phố bên dưới.");
+      return;
+    }
+    P(!0);
+    navigator.geolocation.getCurrentPosition(Y=>{
+      M({lat:Number(Y.coords.latitude.toFixed(6)),lng:Number(Y.coords.longitude.toFixed(6)),accuracy:Math.round(Y.coords.accuracy||0)});
+      P(!1);
+    },Y=>{
+      P(!1);
+      Y.code===1?R('Chưa cấp quyền vị trí. Bà con hãy bấm "Cho phép" hoặc chọn Thôn / Khu phố bên dưới.'):R("Không lấy được tín hiệu GPS lúc này. Bà con vui lòng chọn Thôn / Khu phố bên dưới.");
+    },{enableHighAccuracy:!0,timeout:12e3,maximumAge:3e4});
+  };
+  const ft=async Y=>{
+    var T;
+    const o=(T=Y.target.files)==null?void 0:T[0];
+    if(Y.target.value="",!!o){
+      Kt(""),bl(!0);
+      try{
+        const B=await Rv(o);
+        qt(B);
+      }catch(B){Kt(B.message||"Không thể xử lý tệp đã chọn.");}
+      finally{bl(!1);}
+    }
+  };
+  const xl=()=>{
+    z(""),M(null),R(""),N(""),mt(""),zt(""),qt(null),Kt(""),k(!1),il(""),F(""),_t(null);
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+  const Yl=async Y=>{
+    var o,T;
+    if(Y.preventDefault(),F(""),!y.trim()&&!A){F("Vui lòng lấy tọa độ GPS hoặc nhập Thôn / Khu phố / địa chỉ nơi phát hiện.");return;}
+    if(!C){F("Vui lòng chọn Loại vật thể bay.");return;}
+    if(!H){F("Vui lòng chọn Hướng bay của vật thể.");return;}
+    if(!Et){F("Vui lòng chọn Độ cao ước lượng.");return;}
+    Vt(!0);
+    try{
+      const B=await wv({
+        thon:y.trim(),lat:(o=A==null?void 0:A.lat)!=null?o:"",lng:(T=A==null?void 0:A.lng)!=null?T:"",
+        loaiVatThe:C,huongBay:H,doCao:Et,nghiNgoQuenThuoc:Rt,soDienThoai:nt,media:L
+      });
+      _t(B),window.scrollTo({top:0,behavior:"smooth"});
+    }catch(B){
+      F(B.message||"Gửi tin báo chưa thành công. Vui lòng thử lại hoặc gọi thẳng Trực ban Quân sự xã.");
+    }finally{Vt(!1);}
+  };
+  return f.jsxs("div",{
+    className:"min-h-screen bg-[#F8F9FA] flex flex-col",children:[
+      f.jsx("header",{
+        className:"bg-[#1B4332] text-white border-b-4 border-[#E9C46A] shadow-md",children:f.jsxs("div",{
+          className:"max-w-xl mx-auto px-4 pt-4 pb-5",children:[
+            f.jsxs("div",{
+              className:"flex items-center gap-3",children:[
+                f.jsx("div",{
+                  className:"w-13 h-13 rounded-full bg-[#122D21] border-2 border-[#E9C46A] flex items-center justify-center shrink-0 shadow-sm overflow-hidden p-0.5",
+                  children:_?f.jsx("svg",{className:"w-7 h-7",viewBox:"0 0 24 24",fill:"#E9C46A","aria-hidden":"true",children:f.jsx("path",{d:"M12 2.5l2.85 5.78 6.38.93-4.61 4.5 1.09 6.35L12 17.06l-5.71 3 1.09-6.35-4.61-4.5 6.38-.93L12 2.5z"})})
+                  :f.jsx("img",{src:Nt.LOGO_PATH,alt:Nt.TEN_DON_VI,onError:()=>h(!0),className:"w-full h-full object-contain"})
+                }),
+                f.jsxs("div",{
+                  className:"min-w-0",children:[
+                    f.jsx("p",{className:"text-xs sm:text-sm font-semibold tracking-wide text-[#E9C46A] uppercase",children:Nt.TEN_DON_VI}),
+                    f.jsx("h1",{className:"text-lg sm:text-xl font-extrabold leading-tight tracking-tight mt-0.5",children:"BÁO TIN NHANH VẬT THỂ BAY LẠ / UAV"})
+                  ]
+                })
+              ]
+            }),
+            f.jsxs("div",{
+              className:"mt-4",children:[
+                f.jsxs("a",{
+                  href:`tel:${Nt.SO_DIEN_THOAI_TRUC_BAN}`,
+                  className:"w-full flex items-center justify-center gap-3 bg-[#D62828] hover:bg-[#B01E1E] active:scale-[0.99] text-white font-extrabold text-base sm:text-lg py-3.5 px-4 rounded-xl shadow-md border-2 border-white/25 transition",
+                  children:[f.jsx(Li,{className:"w-6 h-6 shrink-0"}),f.jsxs("span",{className:"text-center",children:["GỌI TRỰC BAN QUÂN SỰ XÃ (",Nt.SO_DIEN_THOAI_HIEN_THI,")"]})]
+                }),
+                f.jsx("p",{className:"text-center text-xs sm:text-sm text-white/85 mt-1.5",children:"Bấm 1 chạm để gọi ngay nếu tình huống khẩn cấp hoặc ngại điền biểu mẫu"})
+              ]
+            })
+          ]
+        })
+      }),
+      f.jsxs("main",{
+        className:"flex-1 max-w-xl w-full mx-auto px-4 py-5",children:[
+          Z&&f.jsxs("div",{
+            className:"mb-4 rounded-xl border border-[#C9A23F] bg-[#E9C46A]/20 px-4 py-2.5 text-sm text-[#1B4332] flex items-start gap-2.5",
+            children:[f.jsx(Ev,{className:"w-5 h-5 shrink-0 mt-0.5 text-[#1B4332]"}),f.jsxs("div",{children:[f.jsx("span",{className:"font-bold",children:"Đang chạy Chế độ Demo:"})," Dữ liệu tạm lưu trên trình duyệt này."]})]
+          }),
+          St?f.jsxs("section",{
+            className:"bg-white rounded-2xl shadow-sm border-2 border-[#1B4332] p-6 text-center space-y-5",children:[
+              f.jsx("div",{className:"w-16 h-16 rounded-full bg-[#1B4332]/10 text-[#1B4332] flex items-center justify-center mx-auto",children:f.jsx(Rs,{className:"w-11 h-11"})}),
+              f.jsxs("div",{children:[f.jsx("h2",{className:"text-2xl font-extrabold text-[#1B4332]",children:"ĐÃ TIẾP NHẬN TIN BÁO!"}),f.jsxs("p",{className:"text-base text-slate-700 mt-1.5",children:["Cảm ơn bà con đã kịp thời cung cấp thông tin cho ",Nt.TEN_DON_VI,"."]})]}),
+              f.jsxs("div",{
+                className:"bg-[#F8F9FA] border border-slate-200 rounded-xl p-4 text-left space-y-2 text-base",children:[
+                  f.jsxs("div",{className:"flex justify-between gap-2 pb-2 border-b border-slate-200",children:[f.jsx("span",{className:"text-slate-600",children:"Mã tin báo:"}),f.jsx("span",{className:"font-mono font-extrabold text-[#1B4332] text-lg",children:St.id})]}),
+                  f.jsxs("div",{className:"flex justify-between gap-2",children:[f.jsx("span",{className:"text-slate-600",children:"Thời gian:"}),f.jsx("span",{className:"font-semibold text-slate-900",children:Zi(St.record.timestamp)})]}),
+                  f.jsxs("div",{className:"flex justify-between gap-2",children:[f.jsx("span",{className:"text-slate-600",children:"Khu vực:"}),f.jsx("span",{className:"font-semibold text-slate-900 text-right",children:St.record.thon})]}),
+                  f.jsxs("div",{className:"flex justify-between gap-2",children:[f.jsx("span",{className:"text-slate-600",children:"Vật thể:"}),f.jsx("span",{className:"font-semibold text-slate-900 text-right",children:St.record.loaiVatThe})]}),
+                  f.jsxs("div",{className:"flex justify-between gap-2",children:[f.jsx("span",{className:"text-slate-600",children:"Hướng / Độ cao:"}),f.jsxs("span",{className:"font-semibold text-slate-900 text-right",children:[St.record.huongBay," • ",St.record.doCao]})]})
+                ]
+              }),
+              f.jsxs("div",{
+                className:"space-y-3 pt-1",children:[
+                  f.jsx("button",{type:"button",onClick:xl,className:"w-full py-4 px-5 rounded-xl bg-[#1B4332] hover:bg-[#122D21] text-white font-bold text-lg shadow-sm transition cursor-pointer",children:"Quay lại / Gửi tin báo mới"}),
+                  f.jsxs("a",{href:`tel:${Nt.SO_DIEN_THOAI_TRUC_BAN}`,className:"w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#D62828] hover:bg-[#B01E1E] text-white font-bold text-lg shadow-sm transition",children:[f.jsx(Li,{className:"w-5 h-5"}),"Gọi Trực ban khẩn cấp (",Nt.SO_DIEN_THOAI_HIEN_THI,")"]})
+                ]
+              })
+            ]
+          }):f.jsxs("form",{
+            onSubmit:Yl,className:"space-y-5",noValidate:!0,children:[
+              f.jsxs("section",{
+                className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4",children:[
+                  f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"1"}),f.jsx("h2",{className:"text-lg font-bold text-[#1B4332]",children:"Vị trí phát hiện"})]}),
+                  f.jsx("button",{
+                    type:"button",onClick:vt,disabled:V,
+                    className:"w-full flex items-center justify-center gap-2.5 py-4 px-4 rounded-xl bg-[#1B4332] hover:bg-[#122D21] active:scale-[0.99] disabled:opacity-70 text-white font-bold text-lg shadow-sm transition cursor-pointer",
+                    children:V?f.jsxs(f.Fragment,{children:[f.jsx(su,{className:"w-6 h-6 animate-spin"}),"Đang lấy tọa độ GPS..."]}):f.jsxs(f.Fragment,{children:[f.jsx(ws,{className:"w-6 h-6 text-[#E9C46A]"}),A?"Cập nhật lại tọa độ GPS":"Lấy tọa độ GPS tự động"]})
+                  }),
+                  A&&f.jsxs("div",{
+                    className:"rounded-xl bg-[#1B4332]/5 border border-[#1B4332]/25 p-3.5 text-base space-y-1.5",children:[
+                      f.jsxs("div",{className:"flex items-center justify-between gap-2",children:[f.jsxs("span",{className:"font-bold text-[#1B4332] flex items-center gap-1.5",children:[f.jsx(mv,{className:"w-4 h-4"}),"Đã lấy được tọa độ GPS"]}),A.accuracy>0&&f.jsxs("span",{className:"text-xs font-medium text-slate-600 bg-white px-2 py-0.5 rounded-full border border-slate-200",children:["Sai số ~",A.accuracy,"m"]})]}),
+                      f.jsxs("p",{className:"font-mono text-sm sm:text-base text-slate-800",children:["Vĩ độ: ",f.jsx("strong",{children:A.lat})," | Kinh độ: ",f.jsx("strong",{children:A.lng})]}),
+                      f.jsxs("a",{href:`https://maps.google.com/?q=${A.lat},${A.lng}`,target:"_blank",rel:"noreferrer",className:"inline-flex items-center gap-1.5 text-sm font-bold text-[#1B4332] underline underline-offset-2",children:["Xem vị trí trên Google Maps",f.jsx(Bs,{className:"w-4 h-4"})]})
+                    ]
+                  }),
+                  K&&f.jsx("p",{className:"text-sm font-medium text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5",children:K}),
+                  f.jsxs("div",{
+                    children:[
+                      f.jsxs("label",{htmlFor:"thon-input",className:"block text-base font-semibold text-slate-800 mb-1.5",children:["Thôn / Khu phố / Địa chỉ phát hiện ",f.jsx("span",{className:"text-[#1B4332]",children:"*"})]}),
+                      f.jsx("input",{id:"thon-input",type:"text",value:y,onChange:Y=>z(Y.target.value),placeholder:"Nhập tên thôn, khu phố hoặc địa chỉ cụ thể...",className:"w-full h-14 px-4 rounded-xl border-2 border-slate-300 focus:border-[#1B4332] focus:outline-none bg-white text-lg font-medium text-slate-900 placeholder:text-slate-400"})
+                    ]
+                  })
+                ]
+              }),
+              f.jsxs("section",{
+                className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5",children:[
+                  f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"2"}),f.jsxs("h2",{className:"text-lg font-bold text-[#1B4332]",children:["Loại vật thể phát hiện ",f.jsx("span",{className:"text-slate-500 font-normal text-base",children:"(Chọn 1)"})]})]}),
+                  f.jsx("div",{
+                    className:"space-y-3",children:Mv.map(Y=>{
+                      const o=C===Y.label;
+                      return f.jsxs("button",{
+                        type:"button",onClick:()=>N(Y.label),
+                        className:`w-full text-left p-4 rounded-xl border-2 flex items-center gap-3.5 transition cursor-pointer ${o?"bg-[#1B4332] text-white border-[#E9C46A] shadow-sm":"bg-[#F8F9FA] text-slate-900 border-slate-300 hover:border-[#1B4332]"}`,
+                        children:[
+                          f.jsx(Yv,{id:Y.id,active:o}),
+                          f.jsxs("div",{className:"flex-1 min-w-0",children:[f.jsx("div",{className:"text-lg font-bold leading-snug",children:Y.label}),f.jsx("div",{className:`text-sm mt-0.5 ${o?"text-white/85":"text-slate-600"}`,children:Y.description})]}),
+                          o&&f.jsx(Rs,{className:"w-6 h-6 text-[#E9C46A] shrink-0"})
+                        ]
+                      },Y.id);
+                    })
+                  })
+                ]
+              }),
+              f.jsxs("section",{
+                className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5",children:[
+                  f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"3"}),f.jsx("h2",{className:"text-lg font-bold text-[#1B4332]",children:"Hướng bay"})]}),
+                  f.jsx("div",{
+                    className:"grid grid-cols-2 gap-3",children:p0.slice(0,8).map(Y=>{
+                      const o=H===Y.id;
+                      return f.jsxs("button",{
+                        type:"button",onClick:()=>mt(Y.id),
+                        className:`min-h-[60px] px-3 py-3 rounded-xl border-2 flex items-center justify-center gap-2 text-base sm:text-lg font-bold transition cursor-pointer ${o?"bg-[#1B4332] text-white border-[#E9C46A] shadow-sm":"bg-[#F8F9FA] text-slate-900 border-slate-300 hover:border-[#1B4332]"}`,
+                        children:[f.jsx(E0,{id:Y.id}),f.jsx("span",{children:Y.short})]
+                      },Y.id);
+                    })
+                  }),
+                  (()=>{
+                    const Y=p0[8],o=H===Y.id;
+                    return f.jsxs("button",{
+                      type:"button",onClick:()=>mt(Y.id),
+                      className:`w-full min-h-[58px] px-4 py-3 rounded-xl border-2 flex items-center justify-center gap-2.5 text-lg font-bold transition cursor-pointer ${o?"bg-[#1B4332] text-white border-[#E9C46A] shadow-sm":"bg-[#F8F9FA] text-slate-900 border-slate-300 hover:border-[#1B4332]"}`,
+                      children:[f.jsx(E0,{id:Y.id}),f.jsx("span",{children:Y.label})]
+                    });
+                  })()
+                ]
+              }),
+              f.jsxs("section",{
+                className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5",children:[
+                  f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"4"}),f.jsx("h2",{className:"text-lg font-bold text-[#1B4332]",children:"Độ cao ước lượng"})]}),
+                  f.jsx("div",{
+                    className:"space-y-2.5",children:Cv.map(Y=>{
+                      const o=Et===Y.id;
+                      return f.jsxs("button",{
+                        type:"button",onClick:()=>zt(Y.id),
+                        className:`w-full text-left px-4 py-3.5 rounded-xl border-2 flex items-center justify-between gap-3 transition cursor-pointer ${o?"bg-[#1B4332] text-white border-[#E9C46A] shadow-sm":"bg-[#F8F9FA] text-slate-900 border-slate-300 hover:border-[#1B4332]"}`,
+                        children:[
+                          f.jsxs("div",{children:[f.jsx("div",{className:"text-lg font-bold",children:Y.label}),f.jsx("div",{className:`text-sm ${o?"text-white/85":"text-slate-600"}`,children:Y.sub})]}),
+                          o&&f.jsx(Rs,{className:"w-6 h-6 text-[#E9C46A] shrink-0"})
+                        ]
+                      },Y.id);
+                    })
+                  })
+                ]
+              }),
+              f.jsxs("section",{
+                className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5",children:[
+                  f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"5"}),f.jsxs("h2",{className:"text-lg font-bold text-[#1B4332]",children:["Chụp ảnh / Quay video ",f.jsx("span",{className:"text-slate-500 font-normal text-base",children:"(Nếu kịp)"})]})]}),
+                  f.jsx("input",{ref:j,type:"file",accept:"image/*,video/*",capture:"environment",onChange:ft,className:"hidden"}),
+                  f.jsx("input",{ref:Q,type:"file",accept:"image/*,video/*",onChange:ft,className:"hidden"}),
+                  L?f.jsxs("div",{
+                    className:"rounded-xl border border-slate-200 bg-[#F8F9FA] p-3 space-y-2.5",children:[
+                      L.kind==="image"?f.jsx("img",{src:L.dataUrl,alt:"Ảnh đính kèm",className:"w-full max-h-64 object-contain rounded-lg bg-black/5"}):f.jsx("video",{src:L.dataUrl,controls:!0,className:"w-full max-h-64 rounded-lg bg-black"}),
+                      f.jsxs("div",{
+                        className:"flex items-center justify-between gap-2 text-sm",children:[
+                          f.jsx("div",{className:"text-slate-700",children:L.kind==="image"?f.jsxs("span",{children:["Đã nén ảnh: ",f.jsx("strong",{children:Vi(L.originalSize)})," → ",f.jsx("strong",{className:"text-[#1B4332]",children:Vi(L.compressedSize)})]}):f.jsxs("span",{children:["Video đính kèm (",Vi(L.compressedSize),L.duration?`, ~${L.duration}s`:"",")"]})}),
+                          f.jsxs("button",{type:"button",onClick:()=>qt(null),className:"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold cursor-pointer",children:[f.jsx(Av,{className:"w-4 h-4"}),"Xóa"]})
+                        ]
+                      }),
+                      L.warning&&f.jsx("p",{className:"text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2",children:L.warning})
+                    ]
+                  }):f.jsxs("div",{
+                    className:"space-y-2.5",children:[
+                      f.jsx("button",{
+                        type:"button",onClick:()=>{var Y;return(Y=j.current)==null?void 0:Y.click();},disabled:Ut,
+                        className:"w-full py-5 px-4 rounded-xl border-2 border-dashed border-[#1B4332] bg-[#1B4332]/5 hover:bg-[#1B4332]/10 text-[#1B4332] font-bold text-lg flex flex-col items-center justify-center gap-2 transition cursor-pointer",
+                        children:Ut?f.jsxs(f.Fragment,{children:[f.jsx(su,{className:"w-8 h-8 animate-spin"}),f.jsx("span",{children:"Đang nén ảnh / xử lý tệp..."})]}):f.jsxs(f.Fragment,{children:[f.jsx(tv,{className:"w-9 h-9"}),f.jsx("span",{children:"Bấm để mở Camera chụp ảnh / quay video"}),f.jsx("span",{className:"text-sm font-normal text-slate-600",children:"Ảnh tự động nén nhẹ cho 4G • Video khuyến nghị 5–10 giây"})]})
+                      }),
+                      f.jsxs("button",{
+                        type:"button",onClick:()=>{var Y;return(Y=Q.current)==null?void 0:Y.click();},disabled:Ut,
+                        className:"w-full py-3 px-4 rounded-xl border border-slate-300 bg-[#F8F9FA] hover:bg-slate-100 text-slate-700 font-semibold text-base flex items-center justify-center gap-2 transition cursor-pointer",
+                        children:[f.jsx(fu,{className:"w-5 h-5"}),"Hoặc chọn ảnh / video có sẵn trong điện thoại"]
+                      })
+                    ]
+                  }),
+                  Gt&&f.jsx("p",{className:"text-sm font-medium text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5",children:Gt})
+                ]
+              }),
+              f.jsxs("section",{
+                className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3",children:[
+                  f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"6"}),f.jsx("h2",{className:"text-lg font-bold text-[#1B4332]",children:"Xác minh sơ bộ"})]}),
+                  f.jsxs("label",{
+                    className:"flex items-start gap-3.5 p-3.5 rounded-xl border-2 border-slate-200 bg-[#F8F9FA] cursor-pointer select-none",children:[
+                      f.jsx("input",{type:"checkbox",checked:Rt,onChange:Y=>k(Y.target.checked),className:"w-6 h-6 mt-0.5 accent-[#1B4332] rounded shrink-0 cursor-pointer"}),
+                      f.jsx("span",{className:"text-base font-semibold text-slate-800 leading-snug",children:"Có phải máy bay phun thuốc / flycam quay phim quen thuộc không?"})
+                    ]
+                  }),
+                  Rt&&f.jsxs("div",{
+                    className:"rounded-xl border-2 border-[#E9C46A] bg-[#E9C46A]/20 p-3.5 flex items-start gap-2.5 text-sm sm:text-base text-slate-900",children:[
+                      f.jsx(Qi,{className:"w-6 h-6 text-[#9A6F08] shrink-0 mt-0.5"}),
+                      f.jsxs("div",{children:[f.jsx("p",{className:"font-bold text-[#1B4332]",children:"Lưu ý tránh báo nhầm:"}),f.jsx("p",{className:"mt-0.5",children:"Nếu đây là máy bay phun thuốc nông nghiệp hoặc flycam quay phim quen thuộc của người dân địa phương đang hoạt động bình thường, bà con cân nhắc không cần gửi báo tin. Nếu vẫn thấy biểu hiện bất thường (bay ban đêm, bay vào khu vực cấm...), bà con cứ gửi để Trực ban kiểm tra."})]})
+                    ]
+                  })
+                ]
+              }),
+              f.jsxs("section",{
+                className:"bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3",children:[
+                  f.jsxs("div",{className:"flex items-center gap-2.5",children:[f.jsx("span",{className:"w-8 h-8 rounded-lg bg-[#1B4332] text-[#E9C46A] font-extrabold text-base flex items-center justify-center shrink-0",children:"7"}),f.jsxs("h2",{className:"text-lg font-bold text-[#1B4332]",children:["Số điện thoại liên hệ ",f.jsx("span",{className:"text-slate-500 font-normal text-base",children:"(Không bắt buộc)"})]})]}),
+                  f.jsx("input",{type:"tel",inputMode:"tel",value:nt,onChange:Y=>il(Y.target.value),placeholder:"Nhập số điện thoại để Trực ban gọi xác minh nếu cần",className:"w-full h-14 px-4 rounded-xl border-2 border-slate-300 focus:border-[#1B4332] focus:outline-none bg-white text-lg text-slate-900 placeholder:text-slate-400"}),
+                  f.jsxs("p",{className:"text-sm font-medium text-[#1B4332] flex items-center gap-2",children:[f.jsx(M0,{className:"w-4 h-4 shrink-0"}),"Thông tin người báo được bảo mật tuyệt đối."]})
+                ]
+              }),
+              E&&f.jsxs("div",{role:"alert",className:"rounded-xl border-2 border-amber-500 bg-amber-50 px-4 py-3.5 text-base font-semibold text-amber-950 flex items-start gap-2.5",children:[f.jsx(Qi,{className:"w-6 h-6 shrink-0 text-amber-700 mt-0.5"}),f.jsx("span",{children:E})]}),
+              f.jsx("div",{
+                className:"pt-1 pb-4",children:f.jsx("button",{
+                  type:"submit",disabled:Ht,
+                  className:"w-full py-4.5 px-6 rounded-2xl bg-[#1B4332] hover:bg-[#122D21] active:scale-[0.99] disabled:opacity-70 text-white font-extrabold text-xl tracking-wide shadow-lg border-b-4 border-[#E9C46A] flex items-center justify-center gap-3 transition cursor-pointer",
+                  children:Ht?f.jsxs(f.Fragment,{children:[f.jsx(su,{className:"w-6 h-6 animate-spin"}),"ĐANG GỬI TIN BÁO..."]}):f.jsxs(f.Fragment,{children:[f.jsx(Nv,{className:"w-6 h-6 text-[#E9C46A]"}),"GỬI BÁO TIN NGAY"]})
+                })
+              })
+            ]
+          })
+        ]
+      }),
+      f.jsx("footer",{
+        className:"bg-white border-t border-slate-200 py-4 px-4 mt-auto",children:f.jsxs("div",{
+          className:"max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-600",children:[
+            f.jsxs("div",{className:"flex items-center gap-1.5 font-medium",children:[f.jsx(pv,{className:"w-4 h-4 text-[#1B4332]"}),f.jsx("span",{children:Nt.TEN_DON_VI})]}),
+            f.jsx("a",{href:"#admin",className:"text-slate-500 hover:text-[#1B4332] underline underline-offset-2 font-medium",children:"Cán bộ Quản lý đăng nhập"})
+          ]
+        })
+      })
+    ]
+  });
+}
+
+/* === PERMISSION EDITOR SUB-COMPONENT === */
+function PermissionEditor({permissions,onChange}){
+  const perms=permissions||createEmptyPermissions();
+  return f.jsxs("div",{
+    className:"space-y-2.5",children:[
+      f.jsxs("div",{
+        className:"flex flex-wrap items-center gap-2",children:[
+          f.jsx("span",{className:"text-xs font-bold text-slate-600",children:"Chọn nhanh:"}),
+          f.jsx("button",{
+            type:"button",
+            onClick:()=>onChange(createViewOnlyPermissions()),
+            className:"uav-btn-secondary",
+            children:"Chỉ xem tất cả"
+          }),
+          f.jsx("button",{
+            type:"button",
+            onClick:()=>onChange(createFullPermissions()),
+            className:"uav-btn-secondary",
+            children:"Xem & Sửa tất cả"
+          })
+        ]
+      }),
+      f.jsx("div",{
+        className:"uav-perm-grid",children:PERMISSION_SECTIONS.map(sec=>{
+          const cur=perms[sec.key]||"none";
+          return f.jsxs("div",{
+            className:"uav-perm-card",children:[
+              f.jsx("div",{className:"text-xs font-bold text-[#1B4332]",children:sec.label}),
+              f.jsx("div",{className:"text-[11px] text-slate-500 mt-0.5",children:sec.desc}),
+              f.jsx("div",{
+                className:"uav-perm-pills",children:sec.options.map(opt=>{
+                  const active=cur===opt.value;
+                  const cls=active?(opt.value==="edit"?"selected-edit":opt.value==="view"?"selected-view":"selected-none"):"";
+                  return f.jsx("button",{
+                    type:"button",
+                    onClick:()=>onChange({...perms,[sec.key]:opt.value}),
+                    className:`uav-perm-pill ${cls}`,
+                    children:opt.label
+                  },opt.value);
+                })
+              })
+            ]
+          },sec.key);
+        })
+      })
+    ]
+  });
+}
+
+/* === ADMIN ACCOUNT MANAGEMENT PANEL === */
+function AccountManagementPanel({accounts,currentUser,onUpdateAccounts,onUpdateCurrentUser}){
+  const[draftPerms,setDraftPerms]=tt.useState({});
+  const[editingId,setEditingId]=tt.useState(null);
+  const[editPerms,setEditPerms]=tt.useState(createEmptyPermissions());
+  const[rejectId,setRejectId]=tt.useState(null);
+  const[rejectReason,setRejectReason]=tt.useState("");
+  const[feedback,setFeedback]=tt.useState("");
+
+  // Admin credential change form state
+  const[oldUsername,setOldUsername]=tt.useState("");
+  const[oldPassword,setOldPassword]=tt.useState("");
+  const[newUsername,setNewUsername]=tt.useState("");
+  const[newPassword,setNewPassword]=tt.useState("");
+  const[confirmNewPassword,setConfirmNewPassword]=tt.useState("");
+  const[credError,setCredError]=tt.useState("");
+  const[credSuccess,setCredSuccess]=tt.useState("");
+
+  const pendingAccounts=accounts.filter(a=>a.role!=="admin"&&a.status==="pending");
+  const managedAccounts=accounts.filter(a=>a.role!=="admin"&&a.status!=="pending");
+
+  const getDraft=(id)=>draftPerms[id]||createViewOnlyPermissions();
+  const setDraft=(id,perms)=>setDraftPerms(prev=>({...prev,[id]:perms}));
+
+  const handleApprove=(acc)=>{
+    const chosenPerms=getDraft(acc.id);
+    const updated=accounts.map(a=>a.id===acc.id?{...a,status:"approved",permissions:chosenPerms,rejectReason:"",approvedAt:new Date().toISOString()}:a);
+    onUpdateAccounts(updated);
+    setFeedback(`Đã phê duyệt tài khoản "${acc.username}" (${acc.fullName}).`);
+  };
+
+  const handleConfirmReject=(acc)=>{
+    const updated=accounts.map(a=>a.id===acc.id?{...a,status:"rejected",rejectReason:rejectReason.trim()||"Quản trị viên từ chối yêu cầu đăng ký."}:a);
+    onUpdateAccounts(updated);
+    setRejectId(null);
+    setRejectReason("");
+    setFeedback(`Đã từ chối tài khoản "${acc.username}".`);
+  };
+
+  const handleStartEdit=(acc)=>{
+    setEditingId(acc.id);
+    setEditPerms({...createEmptyPermissions(),...(acc.permissions||{})});
+  };
+
+  const handleSaveEdit=(acc)=>{
+    const updated=accounts.map(a=>a.id===acc.id?{...a,status:"approved",permissions:editPerms,rejectReason:""}:a);
+    onUpdateAccounts(updated);
+    setEditingId(null);
+    setFeedback(`Đã cập nhật quyền cho tài khoản "${acc.username}".`);
+  };
+
+  const handleDelete=(acc)=>{
+    if(!window.confirm(`Xác nhận xóa vĩnh viễn tài khoản "${acc.username}" (${acc.fullName})?`))return;
+    const updated=accounts.filter(a=>a.id!==acc.id);
+    onUpdateAccounts(updated);
+    setFeedback(`Đã xóa tài khoản "${acc.username}".`);
+  };
+
+  const handleChangeAdminCreds=(e)=>{
+    e.preventDefault();
+    setCredError("");
+    setCredSuccess("");
+    const adminAcc=accounts.find(a=>a.role==="admin");
+    if(!adminAcc){
+      setCredError("Không tìm thấy tài khoản Admin.");
+      return;
+    }
+    if(oldUsername.trim()!==adminAcc.username||oldPassword!==adminAcc.password){
+      setCredError("Tên đăng nhập cũ hoặc mật khẩu cũ không chính xác.");
+      return;
+    }
+    const cleanNewUser=newUsername.trim();
+    if(cleanNewUser.length<3||/\s/.test(cleanNewUser)){
+      setCredError("Tên đăng nhập mới phải có ít nhất 3 ký tự và không chứa khoảng trắng.");
+      return;
+    }
+    const conflict=accounts.some(a=>a.id!==adminAcc.id&&a.username.toLowerCase()===cleanNewUser.toLowerCase());
+    if(conflict){
+      setCredError("Tên đăng nhập mới đã trùng với một tài khoản khác.");
+      return;
+    }
+    if(newPassword.length<6){
+      setCredError("Mật khẩu mới phải có ít nhất 6 ký tự.");
+      return;
+    }
+    if(newPassword!==confirmNewPassword){
+      setCredError("Xác nhận mật khẩu mới không khớp.");
+      return;
+    }
+    const updatedAdmin={...adminAcc,username:cleanNewUser,password:newPassword};
+    const updatedList=accounts.map(a=>a.id===adminAcc.id?updatedAdmin:a);
+    onUpdateAccounts(updatedList);
+    if(currentUser&&currentUser.id===adminAcc.id){
+      onUpdateCurrentUser(updatedAdmin);
+    }
+    setOldUsername("");
+    setOldPassword("");
+    setNewUsername("");
+    setNewPassword("");
+    setConfirmNewPassword("");
+    setCredSuccess(`Đã đổi tên đăng nhập Admin thành "${cleanNewUser}" và cập nhật mật khẩu mới thành công!`);
+  };
+
+  return f.jsxs("div",{
+    className:"space-y-5",children:[
+      feedback&&f.jsxs("div",{
+        className:"uav-alert-success flex items-center justify-between gap-2",children:[
+          f.jsx("span",{children:feedback}),
+          f.jsx("button",{type:"button",onClick:()=>setFeedback(""),className:"text-xs font-bold underline cursor-pointer",children:"Đóng"})
+        ]
+      }),
+      /* 1. Pending Registrations */
+      f.jsxs("section",{
+        className:"bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4",children:[
+          f.jsxs("div",{
+            className:"flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-3",children:[
+              f.jsxs("div",{
+                className:"flex items-center gap-2",children:[
+                  f.jsx(IcUserPlus,{className:"w-5 h-5 text-[#1B4332]"}),
+                  f.jsx("h2",{className:"text-base font-extrabold text-[#1B4332]",children:"Yêu cầu đăng ký chờ phê duyệt"}),
+                  pendingAccounts.length>0&&f.jsx("span",{className:"uav-badge-count",children:pendingAccounts.length})
+                ]
+              }),
+              f.jsx("span",{className:"text-xs text-slate-500",children:"Chọn quyền cho từng phần rồi bấm Phê duyệt hoặc Từ chối"})
+            ]
+          }),
+          pendingAccounts.length===0?f.jsx("p",{className:"text-sm text-slate-500 py-3 text-center",children:"Hiện không có yêu cầu đăng ký tài khoản nào đang chờ phê duyệt."}):f.jsx("div",{
+            className:"space-y-4",children:pendingAccounts.map(acc=>f.jsxs("div",{
+              className:"rounded-xl border-2 border-amber-300 bg-amber-50/40 p-4 space-y-3",children:[
+                f.jsxs("div",{
+                  className:"flex flex-wrap items-start justify-between gap-2",children:[
+                    f.jsxs("div",{
+                      children:[
+                        f.jsxs("div",{className:"flex items-center gap-2 flex-wrap",children:[
+                          f.jsx("span",{className:"font-extrabold text-slate-900 text-base",children:acc.fullName}),
+                          f.jsx("span",{className:"font-mono text-xs bg-white border border-slate-300 px-2 py-0.5 rounded font-bold text-[#1B4332]",children:`@${acc.username}`}),
+                          f.jsx("span",{className:"uav-status-pill uav-status-pending",children:"Chờ phê duyệt"})
+                        ]}),
+                        f.jsxs("div",{className:"text-xs text-slate-600 mt-1",children:[acc.unit?`Đơn vị/Chức vụ: ${acc.unit} • `:"","Đăng ký lúc: ",Zi(acc.createdAt)]})
+                      ]
+                    })
+                  ]
+                }),
+                f.jsxs("div",{
+                  className:"bg-white rounded-xl border border-slate-200 p-3 space-y-2",children:[
+                    f.jsx("div",{className:"text-xs font-extrabold uppercase text-slate-600",children:"Phân quyền chi tiết từng phần trước khi phê duyệt:"}),
+                    f.jsx(PermissionEditor,{permissions:getDraft(acc.id),onChange:p=>setDraft(acc.id,p)})
+                  ]
+                }),
+                rejectId===acc.id?f.jsxs("div",{
+                  className:"bg-white rounded-xl border border-slate-300 p-3 space-y-2",children:[
+                    f.jsx("label",{className:"block text-xs font-bold text-slate-700",children:"Lý do từ chối (không bắt buộc):"}),
+                    f.jsx("input",{type:"text",value:rejectReason,onChange:e=>setRejectReason(e.target.value),placeholder:"VD: Không thuộc lực lượng trực ban xã...",className:"w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:border-[#1B4332] focus:outline-none"}),
+                    f.jsxs("div",{className:"flex items-center gap-2",children:[
+                      f.jsx("button",{type:"button",onClick:()=>handleConfirmReject(acc),className:"uav-btn-danger",children:"Xác nhận từ chối"}),
+                      f.jsx("button",{type:"button",onClick:()=>{setRejectId(null);setRejectReason("");},className:"uav-btn-secondary",children:"Hủy"})
+                    ]})
+                  ]
+                }):f.jsxs("div",{
+                  className:"flex flex-wrap items-center gap-2 pt-1",children:[
+                    f.jsxs("button",{type:"button",onClick:()=>handleApprove(acc),className:"uav-btn-approve",children:[f.jsx(mv,{className:"w-4 h-4"}),"Phê duyệt tài khoản"]}),
+                    f.jsxs("button",{type:"button",onClick:()=>{setRejectId(acc.id);setRejectReason("");},className:"uav-btn-danger-outline",children:[f.jsx(zv,{className:"w-4 h-4"}),"Từ chối"]})
+                  ]
+                })
+              ]
+            },acc.id))
+          })
+        ]
+      }),
+      /* 2. Managed Sub-Accounts */
+      f.jsxs("section",{
+        className:"bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4",children:[
+          f.jsxs("div",{
+            className:"flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-3",children:[
+              f.jsxs("div",{
+                className:"flex items-center gap-2",children:[
+                  f.jsx(IcUsers,{className:"w-5 h-5 text-[#1B4332]"}),
+                  f.jsxs("h2",{className:"text-base font-extrabold text-[#1B4332]",children:["Danh sách tài khoản con (",managedAccounts.length,")"]})
+                ]
+              }),
+              f.jsx("span",{className:"text-xs text-slate-500",children:"Tài khoản con không có mục Quản lý tài khoản"})
+            ]
+          }),
+          managedAccounts.length===0?f.jsx("p",{className:"text-sm text-slate-500 py-3 text-center",children:"Chưa có tài khoản con nào được phê duyệt hoặc từ chối."}):f.jsx("div",{
+            className:"space-y-3",children:managedAccounts.map(acc=>{
+              const isEditing=editingId===acc.id;
+              return f.jsxs("div",{
+                className:"rounded-xl border border-slate-200 bg-[#F8F9FA] p-4 space-y-3",children:[
+                  f.jsxs("div",{
+                    className:"flex flex-wrap items-start justify-between gap-2",children:[
+                      f.jsxs("div",{
+                        children:[
+                          f.jsxs("div",{className:"flex items-center gap-2 flex-wrap",children:[
+                            f.jsx("span",{className:"font-extrabold text-slate-900",children:acc.fullName}),
+                            f.jsx("span",{className:"font-mono text-xs bg-white border border-slate-300 px-2 py-0.5 rounded font-bold text-[#1B4332]",children:`@${acc.username}`}),
+                            acc.status==="approved"?f.jsx("span",{className:"uav-status-pill uav-status-approved",children:"Đã phê duyệt"}):f.jsx("span",{className:"uav-status-pill uav-status-rejected",children:"Đã từ chối"})
+                          ]}),
+                          f.jsxs("div",{className:"text-xs text-slate-600 mt-1",children:[acc.unit?`${acc.unit} • `:"","Tạo lúc: ",Zi(acc.createdAt)]}),
+                          acc.status==="rejected"&&acc.rejectReason&&f.jsxs("div",{className:"text-xs text-amber-900 mt-1",children:["Lý do từ chối: ",acc.rejectReason]})
+                        ]
+                      }),
+                      f.jsxs("div",{
+                        className:"flex items-center gap-2 flex-wrap",children:[
+                          !isEditing&&f.jsxs("button",{
+                            type:"button",onClick:()=>handleStartEdit(acc),className:"uav-btn-secondary",
+                            children:[f.jsx(IcEdit,{className:"w-3.5 h-3.5"}),acc.status==="rejected"?"Phê duyệt lại / Cấp quyền":"Sửa quyền"]
+                          }),
+                          f.jsxs("button",{
+                            type:"button",onClick:()=>handleDelete(acc),className:"uav-btn-danger-outline",
+                            children:[f.jsx(Av,{className:"w-3.5 h-3.5"}),"Xóa"]
+                          })
+                        ]
+                      })
+                    ]
+                  }),
+                  isEditing?f.jsxs("div",{
+                    className:"bg-white rounded-xl border border-[#1B4332] p-3 space-y-3",children:[
+                      f.jsx("div",{className:"text-xs font-extrabold uppercase text-[#1B4332]",children:"Chỉnh sửa quyền từng phần:"}),
+                      f.jsx(PermissionEditor,{permissions:editPerms,onChange:setEditPerms}),
+                      f.jsxs("div",{className:"flex items-center gap-2 pt-1",children:[
+                        f.jsxs("button",{type:"button",onClick:()=>handleSaveEdit(acc),className:"uav-btn-approve",children:[f.jsx(mv,{className:"w-4 h-4"}),"Lưu phân quyền"]}),
+                        f.jsx("button",{type:"button",onClick:()=>setEditingId(null),className:"uav-btn-secondary",children:"Hủy"})
+                      ]})
+                    ]
+                  }):acc.status==="approved"&&f.jsx("div",{
+                    className:"flex flex-wrap gap-2",children:PERMISSION_SECTIONS.map(sec=>{
+                      const val=(acc.permissions&&acc.permissions[sec.key])||"none";
+                      const badgeCls=val==="edit"?"bg-[#1B4332] text-white":val==="view"?"bg-blue-100 text-blue-950":"bg-slate-200 text-slate-700";
+                      return f.jsxs("span",{
+                        className:`text-xs font-semibold px-2.5 py-1 rounded-lg ${badgeCls}`,
+                        children:[sec.label,": ",getPermLabel(sec.key,val)]
+                      },sec.key);
+                    })
+                  })
+                ]
+              },acc.id);
+            })
+          })
+        ]
+      }),
+      /* 3. Change Admin Username & Password */
+      f.jsxs("section",{
+        className:"bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4",children:[
+          f.jsxs("div",{
+            className:"flex items-center gap-2 border-b border-slate-100 pb-3",children:[
+              f.jsx(IcKey,{className:"w-5 h-5 text-[#1B4332]"}),
+              f.jsxs("div",{children:[
+                f.jsx("h2",{className:"text-base font-extrabold text-[#1B4332]",children:"Đổi tên đăng nhập & mật khẩu Admin"}),
+                f.jsx("p",{className:"text-xs text-slate-500",children:"Yêu cầu xác nhận đúng tên đăng nhập và mật khẩu hiện tại trước khi thay đổi"})
+              ]})
+            ]
+          }),
+          f.jsxs("form",{
+            onSubmit:handleChangeAdminCreds,className:"space-y-3 max-w-xl",children:[
+              f.jsxs("div",{
+                className:"grid grid-cols-1 sm:grid-cols-2 gap-3",children:[
+                  f.jsxs("div",{children:[
+                    f.jsx("label",{htmlFor:"old-admin-user",className:"block text-xs font-bold text-slate-700 mb-1",children:"Tên đăng nhập cũ *"}),
+                    f.jsx("input",{id:"old-admin-user",type:"text",value:oldUsername,onChange:e=>setOldUsername(e.target.value),placeholder:"Nhập tên đăng nhập hiện tại",className:"w-full h-11 px-3 rounded-lg border border-slate-300 text-sm font-medium focus:border-[#1B4332] focus:outline-none"})
+                  ]}),
+                  f.jsxs("div",{children:[
+                    f.jsx("label",{htmlFor:"old-admin-pass",className:"block text-xs font-bold text-slate-700 mb-1",children:"Mật khẩu cũ *"}),
+                    f.jsx("input",{id:"old-admin-pass",type:"password",value:oldPassword,onChange:e=>setOldPassword(e.target.value),placeholder:"Nhập mật khẩu hiện tại",className:"w-full h-11 px-3 rounded-lg border border-slate-300 text-sm font-medium focus:border-[#1B4332] focus:outline-none"})
+                  ]})
+                ]
+              }),
+              f.jsxs("div",{
+                className:"grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1",children:[
+                  f.jsxs("div",{children:[
+                    f.jsx("label",{htmlFor:"new-admin-user",className:"block text-xs font-bold text-slate-700 mb-1",children:"Tên đăng nhập mới *"}),
+                    f.jsx("input",{id:"new-admin-user",type:"text",value:newUsername,onChange:e=>setNewUsername(e.target.value),placeholder:"Nhập tên đăng nhập mới",className:"w-full h-11 px-3 rounded-lg border border-slate-300 text-sm font-medium focus:border-[#1B4332] focus:outline-none"})
+                  ]}),
+                  f.jsxs("div",{children:[
+                    f.jsx("label",{htmlFor:"new-admin-pass",className:"block text-xs font-bold text-slate-700 mb-1",children:"Mật khẩu mới (≥ 6 ký tự) *"}),
+                    f.jsx("input",{id:"new-admin-pass",type:"password",value:newPassword,onChange:e=>setNewPassword(e.target.value),placeholder:"Nhập mật khẩu mới",className:"w-full h-11 px-3 rounded-lg border border-slate-300 text-sm font-medium focus:border-[#1B4332] focus:outline-none"})
+                  ]})
+                ]
+              }),
+              f.jsxs("div",{
+                className:"sm:w-1/2 sm:pr-1.5",children:[
+                  f.jsx("label",{htmlFor:"confirm-admin-pass",className:"block text-xs font-bold text-slate-700 mb-1",children:"Xác nhận mật khẩu mới *"}),
+                  f.jsx("input",{id:"confirm-admin-pass",type:"password",value:confirmNewPassword,onChange:e=>setConfirmNewPassword(e.target.value),placeholder:"Nhập lại mật khẩu mới",className:"w-full h-11 px-3 rounded-lg border border-slate-300 text-sm font-medium focus:border-[#1B4332] focus:outline-none"})
+                ]
+              }),
+              credError&&f.jsx("div",{className:"uav-alert-error",children:credError}),
+              credSuccess&&f.jsx("div",{className:"uav-alert-success",children:credSuccess}),
+              f.jsx("button",{
+                type:"submit",
+                className:"px-5 py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#122D21] text-white text-sm font-bold shadow-sm transition cursor-pointer",
+                children:"Cập nhật tài khoản Admin"
+              })
+            ]
+          })
+        ]
+      })
+    ]
+  });
+}
+
+/* === MANAGER PORTAL (LOGIN / REGISTER / DASHBOARD) === */
+const _0={
+  "Mới tiếp nhận":"bg-amber-100 text-amber-950 border-amber-400",
+  "Đang xác minh":"bg-blue-100 text-blue-950 border-blue-400",
+  "Đã xử lý":"bg-emerald-100 text-emerald-950 border-emerald-400",
+  "Báo nhầm":"bg-slate-200 text-slate-800 border-slate-400"
+};
+
+function Lv(){
+  // Accounts list persisted in localStorage
+  const[accounts,setAccounts]=tt.useState(()=>loadAccounts());
+  // Active logged-in user kept STRICTLY in memory (never in localStorage/sessionStorage)
+  // Closing the tab/app (pressing X) automatically clears it so re-opening ALWAYS requires login.
+  const[currentUser,setCurrentUser]=tt.useState(null);
+
+  // Auth screen state
+  const[authTab,setAuthTab]=tt.useState("login"); // "login" | "register"
+  const[loginUser,setLoginUser]=tt.useState("");
+  const[loginPass,setLoginPass]=tt.useState("");
+  const[showLoginPass,setShowLoginPass]=tt.useState(!1);
+  const[authError,setAuthError]=tt.useState("");
+  const[authSuccess,setAuthSuccess]=tt.useState("");
+
+  // Register form state
+  const[regFullName,setRegFullName]=tt.useState("");
+  const[regUnit,setRegUnit]=tt.useState("");
+  const[regUser,setRegUser]=tt.useState("");
+  const[regPass,setRegPass]=tt.useState("");
+  const[regPassConfirm,setRegPassConfirm]=tt.useState("");
+
+  // Dashboard state
+  const[activeTab,setActiveTab]=tt.useState("reports"); // "reports" | "accounts" (admin only)
+  const[V,P]=tt.useState([]);
+  const[K,R]=tt.useState(!1);
+  const[C,N]=tt.useState("");
+  const[H,mt]=tt.useState("");
+  const[Et,zt]=tt.useState("");
+  const[L,qt]=tt.useState("");
+  const[Ut,bl]=tt.useState("");
+  const[Gt,Kt]=tt.useState(null);
+  const Rt=ou();
+
+  // Clear any in-memory session on window/tab close
+  tt.useEffect(()=>{
+    const handleUnload=()=>{setCurrentUser(null);};
+    window.addEventListener("beforeunload",handleUnload);
+    window.addEventListener("pagehide",handleUnload);
+    return()=>{
+      window.removeEventListener("beforeunload",handleUnload);
+      window.removeEventListener("pagehide",handleUnload);
+    };
+  },[]);
+
+  const updateAccounts=(nextList)=>{
+    setAccounts(nextList);
+    saveAccounts(nextList);
+  };
+
+  const k=async()=>{
+    R(!0),N("");
+    try{
+      const F=await T0(Nt.MA_PIN_TRUC_BAN);
+      P(F.reports||[]);
+    }catch(F){
+      N(F.message||"Không thể tải danh sách tin báo.");
+    }finally{R(!1);}
+  };
+
+  tt.useEffect(()=>{
+    if(currentUser){
+      const canSeeReports=currentUser.role==="admin"||(currentUser.permissions&&currentUser.permissions.tinBao!=="none")||(currentUser.permissions&&currentUser.permissions.thongKe!=="none");
+      if(canSeeReports)k();
+    }
+  },[currentUser]);
+
+  const handleLogin=(e)=>{
+    e.preventDefault();
+    setAuthError("");
+    setAuthSuccess("");
+    const u=loginUser.trim();
+    if(!u||!loginPass){
+      setAuthError("Vui lòng nhập đầy đủ Tên đăng nhập và Mật khẩu.");
+      return;
+    }
+    const freshAccounts=loadAccounts();
+    setAccounts(freshAccounts);
+    const found=freshAccounts.find(a=>a.username===u&&a.password===loginPass);
+    if(!found){
+      setAuthError("Tên đăng nhập hoặc mật khẩu không chính xác.");
+      return;
+    }
+    if(found.status==="pending"){
+      setAuthError("Tài khoản của bạn đang chờ Quản trị viên (Admin) phê duyệt. Vui lòng thử lại sau khi được duyệt.");
+      return;
+    }
+    if(found.status==="rejected"){
+      setAuthError(found.rejectReason?`Tài khoản đã bị từ chối: ${found.rejectReason}`:"Yêu cầu đăng ký tài khoản này đã bị Quản trị viên từ chối.");
+      return;
+    }
+    setActiveTab("reports");
+    setCurrentUser(found);
+    setLoginPass("");
+  };
+
+  const handleRegister=(e)=>{
+    e.preventDefault();
+    setAuthError("");
+    setAuthSuccess("");
+    const fn=regFullName.trim();
+    const un=regUser.trim();
+    if(!fn){
+      setAuthError("Vui lòng nhập Họ và tên cán bộ.");
+      return;
+    }
+    if(un.length<3||/\s/.test(un)){
+      setAuthError("Tên đăng nhập phải có ít nhất 3 ký tự và không chứa khoảng trắng.");
+      return;
+    }
+    if(regPass.length<6){
+      setAuthError("Mật khẩu phải có ít nhất 6 ký tự.");
+      return;
+    }
+    if(regPass!==regPassConfirm){
+      setAuthError("Xác nhận mật khẩu không khớp.");
+      return;
+    }
+    const freshAccounts=loadAccounts();
+    if(freshAccounts.some(a=>a.username.toLowerCase()===un.toLowerCase())){
+      setAuthError("Tên đăng nhập này đã tồn tại. Vui lòng chọn tên đăng nhập khác.");
+      return;
+    }
+    const newAcc={
+      id:`staff-${Date.now()}-${Math.floor(Math.random()*1000)}`,
+      username:un,
+      password:regPass,
+      fullName:fn,
+      unit:regUnit.trim(),
+      role:"staff",
+      status:"pending",
+      permissions:createEmptyPermissions(),
+      createdAt:new Date().toISOString()
+    };
+    updateAccounts([...freshAccounts,newAcc]);
+    setRegFullName("");
+    setRegUnit("");
+    setRegUser("");
+    setRegPass("");
+    setRegPassConfirm("");
+    setAuthSuccess(`Đăng ký tài khoản "${un}" thành công! Vui lòng chờ Quản trị viên (Admin) phê duyệt và cấp quyền truy cập.`);
+    setAuthTab("login");
+    setLoginUser(un);
+  };
+
+  const handleLogout=()=>{
+    setCurrentUser(null);
+    setActiveTab("reports");
+    setLoginPass("");
+    setAuthError("");
+    setAuthSuccess("");
+  };
+
+  const isAdmin=currentUser&&currentUser.role==="admin";
+  const perms=currentUser?(isAdmin?createFullPermissions():(currentUser.permissions||createEmptyPermissions())):createEmptyPermissions();
+  const canViewStats=isAdmin||perms.thongKe!=="none";
+  const canViewReports=isAdmin||perms.tinBao==="view"||perms.tinBao==="edit";
+  const canEditReports=isAdmin||perms.tinBao==="edit";
+  const canViewPhone=isAdmin||perms.lienHe!=="none";
+  const canExport=isAdmin||perms.xuatBaoCao!=="none";
+  const pendingCount=accounts.filter(a=>a.role!=="admin"&&a.status==="pending").length;
+
+  const il=async(E,F)=>{
+    if(!canEditReports)return;
+    mt(E);
+    try{
+      await qv(E,F,Nt.MA_PIN_TRUC_BAN);
+      P(St=>St.map(_t=>_t.id===E?{..._t,trangThai:F}:_t));
+    }catch(St){
+      alert(St.message||"Cập nhật trạng thái thất bại.");
+    }finally{mt("");}
+  };
+
+  const Ht=tt.useMemo(()=>{
+    const E=Et.trim().toLowerCase();
+    return V.filter(F=>{
+      if(E&&!String(F.thon||"").toLowerCase().includes(E)||Ut&&F.trangThai!==Ut)return !1;
+      if(L){
+        const St=new Date(F.timestamp);
+        if(!Number.isNaN(St.getTime())&&`${St.getFullYear()}-${String(St.getMonth()+1).padStart(2,"0")}-${String(St.getDate()).padStart(2,"0")}`!==L)return !1;
+      }
+      return !0;
+    });
+  },[V,Et,Ut,L]);
+
+  const Vt=tt.useMemo(()=>({
+    total:V.length,
+    moi:V.filter(E=>E.trangThai==="Mới tiếp nhận").length,
+    xacMinh:V.filter(E=>E.trangThai==="Đang xác minh").length,
+    daXuLy:V.filter(E=>E.trangThai==="Đã xử lý").length
+  }),[V]);
+
+  /* === AUTHENTICATED VIEW === */
+  if(currentUser){
+    return f.jsxs("div",{
+      className:"min-h-screen bg-[#F8F9FA] flex flex-col",children:[
+        f.jsx("header",{
+          className:"bg-[#1B4332] text-white border-b-4 border-[#E9C46A] shadow-sm",children:f.jsxs("div",{
+            className:"max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3",children:[
+              f.jsxs("div",{
+                className:"flex items-center gap-3",children:[
+                  f.jsx("div",{
+                    className:"w-11 h-11 rounded-full bg-[#122D21] border-2 border-[#E9C46A] flex items-center justify-center shrink-0 overflow-hidden p-0.5",
+                    children:f.jsx("img",{src:Nt.LOGO_PATH,alt:Nt.TEN_DON_VI,className:"w-full h-full object-contain"})
+                  }),
+                  f.jsxs("div",{
+                    children:[
+                      f.jsxs("div",{
+                        className:"flex items-center gap-2 flex-wrap",children:[
+                          f.jsx("span",{className:"text-xs font-bold uppercase tracking-wide text-[#E9C46A]",children:Nt.TEN_DON_VI}),
+                          f.jsx("span",{className:"text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-white",children:isAdmin?"ADMIN QUẢN TRỊ":`${currentUser.fullName} (@${currentUser.username})`})
+                        ]
+                      }),
+                      f.jsx("h1",{className:"text-base sm:text-lg font-extrabold leading-tight",children:"SỔ TRỰC BAN TIẾP NHẬN TIN BÁO UAV"})
+                    ]
+                  })
+                ]
+              }),
+              f.jsxs("div",{
+                className:"flex items-center gap-2 flex-wrap",children:[
+                  activeTab==="reports"&&canViewReports&&f.jsxs("button",{
+                    type:"button",onClick:()=>k(),disabled:K,
+                    className:"inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition cursor-pointer",
+                    children:[f.jsx(C0,{className:`w-4 h-4 ${K?"animate-spin":""}`}),"Làm mới"]
+                  }),
+                  activeTab==="reports"&&canExport&&canViewReports&&f.jsxs("button",{
+                    type:"button",onClick:()=>Gv(Ht,canViewPhone),disabled:Ht.length===0,
+                    className:"inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E9C46A] hover:bg-[#C9A23F] disabled:opacity-50 text-[#122D21] text-sm font-extrabold transition cursor-pointer",
+                    children:[f.jsx(av,{className:"w-4 h-4"}),"Xuất báo cáo Excel (CSV)"]
+                  }),
+                  f.jsxs("button",{
+                    type:"button",onClick:handleLogout,
+                    className:"inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#122D21] hover:bg-black/40 text-white/90 text-sm font-semibold transition cursor-pointer",
+                    children:[f.jsx(rv,{className:"w-4 h-4"}),"Đăng xuất"]
+                  })
+                ]
+              })
+            ]
+          })
+        }),
+        f.jsxs("main",{
+          className:"flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5",children:[
+            /* Admin-only Navigation Bar */
+            isAdmin&&f.jsxs("div",{
+              className:"uav-tab-bar",children:[
+                f.jsxs("button",{
+                  type:"button",onClick:()=>setActiveTab("reports"),
+                  className:`uav-tab-btn ${activeTab==="reports"?"active":""}`,
+                  children:[f.jsx(pv,{className:"w-4 h-4"}),"Sổ Trực Ban (Tin báo UAV)"]
+                }),
+                f.jsxs("button",{
+                  type:"button",onClick:()=>setActiveTab("accounts"),
+                  className:`uav-tab-btn ${activeTab==="accounts"?"active":""}`,
+                  children:[
+                    f.jsx(IcUsers,{className:"w-4 h-4"}),
+                    "Quản lý tài khoản",
+                    pendingCount>0&&f.jsx("span",{className:"uav-badge-count",children:pendingCount})
+                  ]
+                })
+              ]
+            }),
+
+            /* Sub-account permission summary banner */
+            !isAdmin&&f.jsxs("div",{
+              className:"rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2",children:[
+                f.jsxs("span",{children:["Đang đăng nhập: ",f.jsx("strong",{className:"text-slate-900",children:currentUser.fullName})," (",currentUser.username,")"]}),
+                f.jsxs("span",{className:"font-semibold text-[#1B4332]",children:["Quyền xử lý tin báo: ",canEditReports?"Xem & Sửa trạng thái":canViewReports?"Chỉ xem":"Không có quyền"]})
+              ]
+            }),
+
+            /* Tab 2: Account Management (Admin ONLY) */
+            isAdmin&&activeTab==="accounts"?f.jsx(AccountManagementPanel,{
+              accounts:accounts,
+              currentUser:currentUser,
+              onUpdateAccounts:updateAccounts,
+              onUpdateCurrentUser:setCurrentUser
+            }):f.jsxs(f.Fragment,{
+              children:[
+                /* Stats Section */
+                canViewStats&&f.jsxs("section",{
+                  className:"grid grid-cols-2 lg:grid-cols-4 gap-3",children:[
+                    f.jsxs("div",{className:"bg-white rounded-xl border border-slate-200 p-4 shadow-xs",children:[f.jsx("p",{className:"text-xs font-bold uppercase text-slate-500",children:"Tổng số tin báo"}),f.jsx("p",{className:"text-3xl font-extrabold text-[#1B4332] mt-1",children:Vt.total})]}),
+                    f.jsxs("div",{className:"bg-white rounded-xl border-l-4 border-l-amber-500 border border-slate-200 p-4 shadow-xs",children:[f.jsx("p",{className:"text-xs font-bold uppercase text-amber-800",children:"Mới tiếp nhận"}),f.jsx("p",{className:"text-3xl font-extrabold text-amber-700 mt-1",children:Vt.moi})]}),
+                    f.jsxs("div",{className:"bg-white rounded-xl border-l-4 border-l-blue-600 border border-slate-200 p-4 shadow-xs",children:[f.jsx("p",{className:"text-xs font-bold uppercase text-blue-800",children:"Đang xác minh"}),f.jsx("p",{className:"text-3xl font-extrabold text-blue-700 mt-1",children:Vt.xacMinh})]}),
+                    f.jsxs("div",{className:"bg-white rounded-xl border-l-4 border-l-emerald-600 border border-slate-200 p-4 shadow-xs",children:[f.jsx("p",{className:"text-xs font-bold uppercase text-emerald-800",children:"Đã xử lý"}),f.jsx("p",{className:"text-3xl font-extrabold text-emerald-700 mt-1",children:Vt.daXuLy})]})
+                  ]
+                }),
+                /* Reports Section */
+                !canViewReports?f.jsxs("div",{
+                  className:"bg-white rounded-xl border border-slate-200 p-10 text-center space-y-2",children:[
+                    f.jsx(M0,{className:"w-8 h-8 mx-auto text-slate-400"}),
+                    f.jsx("p",{className:"font-bold text-slate-800",children:"Bạn chưa được cấp quyền xem Danh sách tin báo UAV"}),
+                    f.jsx("p",{className:"text-sm text-slate-500",children:"Vui lòng liên hệ Quản trị viên (Admin) nếu cần bổ sung quyền truy cập."})
+                  ]
+                }):f.jsxs(f.Fragment,{
+                  children:[
+                    f.jsxs("section",{
+                      className:"bg-white rounded-xl border border-slate-200 p-4 shadow-xs",children:[
+                        f.jsxs("div",{className:"flex items-center gap-2 text-sm font-bold text-[#1B4332] mb-3",children:[f.jsx(iv,{className:"w-4 h-4"}),f.jsxs("span",{children:["Bộ lọc nhanh (",Ht.length," tin phù hợp)"]})]}),
+                        f.jsxs("div",{
+                          className:"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3",children:[
+                            f.jsx("input",{type:"text",value:Et,onChange:E=>zt(E.target.value),placeholder:"Tìm theo Thôn / Địa chỉ...",className:"h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:border-[#1B4332] focus:outline-none"}),
+                            f.jsx("input",{type:"date",value:L,onChange:E=>qt(E.target.value),className:"h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:border-[#1B4332] focus:outline-none"}),
+                            f.jsxs("select",{value:Ut,onChange:E=>bl(E.target.value),className:"h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:border-[#1B4332] focus:outline-none",children:[f.jsx("option",{value:"",children:"Tất cả Trạng thái"}),Hs.map(E=>f.jsx("option",{value:E,children:E},E))]}),
+                            f.jsx("button",{type:"button",onClick:()=>{zt(""),qt(""),bl("");},className:"h-11 px-4 rounded-lg border border-slate-300 bg-[#F8F9FA] hover:bg-slate-200 text-sm font-semibold text-slate-700 transition cursor-pointer",children:"Xóa bộ lọc"})
+                          ]
+                        })
+                      ]
+                    }),
+                    C&&f.jsx("div",{className:"rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm font-semibold text-amber-950",children:C}),
+                    K&&V.length===0?f.jsxs("div",{className:"bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-500",children:[f.jsx(su,{className:"w-8 h-8 animate-spin mx-auto text-[#1B4332] mb-2"}),"Đang tải danh sách tin báo..."]}):Ht.length===0?f.jsx("div",{className:"bg-white rounded-xl border border-slate-200 p-10 text-center text-slate-600",children:"Chưa có tin báo nào khớp với bộ lọc hiện tại."}):f.jsxs(f.Fragment,{
+                      children:[
+                        f.jsx("div",{
+                          className:"hidden lg:block bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden",children:f.jsx("div",{
+                            className:"overflow-x-auto",children:f.jsxs("table",{
+                              className:"w-full text-left border-collapse text-sm",children:[
+                                f.jsx("thead",{children:f.jsxs("tr",{className:"bg-[#1B4332] text-white text-xs uppercase tracking-wider",children:[
+                                  f.jsx("th",{className:"py-3.5 px-4",children:"Thời gian / Mã tin"}),
+                                  f.jsx("th",{className:"py-3.5 px-4",children:"Thôn / Tọa độ GPS"}),
+                                  f.jsx("th",{className:"py-3.5 px-4",children:"Loại vật thể"}),
+                                  f.jsx("th",{className:"py-3.5 px-4",children:"Hướng bay & Độ cao"}),
+                                  f.jsx("th",{className:"py-3.5 px-4",children:"Ảnh / Video"}),
+                                  f.jsx("th",{className:"py-3.5 px-4",children:"Liên hệ"}),
+                                  f.jsx("th",{className:"py-3.5 px-4",children:"Trạng thái xử lý"})
+                                ]})}),
+                                f.jsx("tbody",{
+                                  className:"divide-y divide-slate-200",children:Ht.map(E=>f.jsxs("tr",{
+                                    className:"hover:bg-slate-50 align-top",children:[
+                                      f.jsxs("td",{className:"py-3.5 px-4 whitespace-nowrap",children:[f.jsx("div",{className:"font-bold text-slate-900",children:Zi(E.timestamp)}),f.jsx("div",{className:"font-mono text-xs text-slate-500 mt-0.5",children:E.id})]}),
+                                      f.jsxs("td",{className:"py-3.5 px-4",children:[f.jsx("div",{className:"font-bold text-slate-900",children:E.thon}),E.mapsUrl?f.jsxs("a",{href:E.mapsUrl,target:"_blank",rel:"noreferrer",className:"inline-flex items-center gap-1 text-xs font-bold text-[#1B4332] hover:underline mt-1",children:[f.jsx(ws,{className:"w-3.5 h-3.5"}),"Mở Google Maps",f.jsx(Bs,{className:"w-3 h-3"})]}):f.jsx("span",{className:"text-xs text-slate-400",children:"Không có GPS"})]}),
+                                      f.jsxs("td",{className:"py-3.5 px-4",children:[f.jsx("div",{className:"font-semibold text-slate-900",children:E.loaiVatThe}),E.nghiNgoQuenThuoc&&f.jsxs("span",{className:"inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-xs font-semibold",children:[f.jsx(Qi,{className:"w-3 h-3"}),"Có thể quen thuộc"]})]}),
+                                      f.jsxs("td",{className:"py-3.5 px-4",children:[f.jsxs("div",{className:"font-medium text-slate-900",children:["Hướng: ",E.huongBay]}),f.jsxs("div",{className:"text-xs text-slate-600 mt-0.5",children:["Độ cao: ",E.doCao]})]}),
+                                      f.jsx("td",{className:"py-3.5 px-4",children:E.mediaUrl?E.mediaUrl.startsWith("data:")?f.jsxs("button",{type:"button",onClick:()=>Kt(E),className:"inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1B4332]/10 hover:bg-[#1B4332]/20 text-[#1B4332] text-xs font-bold cursor-pointer",children:[f.jsx(fu,{className:"w-4 h-4"}),"Xem tệp"]}):f.jsxs("a",{href:E.mediaUrl,target:"_blank",rel:"noreferrer",className:"inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1B4332]/10 hover:bg-[#1B4332]/20 text-[#1B4332] text-xs font-bold",children:[f.jsx(fu,{className:"w-4 h-4"}),"Mở Drive",f.jsx(Bs,{className:"w-3 h-3"})]}):f.jsx("span",{className:"text-xs text-slate-400",children:"Không có"})}),
+                                      f.jsx("td",{className:"py-3.5 px-4 whitespace-nowrap",children:!canViewPhone?f.jsx("span",{className:"text-xs text-slate-400 italic",children:"Đã ẩn"}):E.soDienThoai?f.jsxs("a",{href:`tel:${E.soDienThoai}`,className:"inline-flex items-center gap-1 font-semibold text-[#1B4332] hover:underline",children:[f.jsx(Li,{className:"w-3.5 h-3.5"}),E.soDienThoai]}):f.jsx("span",{className:"text-xs text-slate-400",children:"Ẩn danh"})}),
+                                      f.jsx("td",{className:"py-3.5 px-4",children:canEditReports?f.jsx("select",{value:E.trangThai,disabled:H===E.id,onChange:F=>il(E.id,F.target.value),className:`px-2.5 py-1.5 rounded-lg border text-xs font-bold focus:outline-none cursor-pointer ${_0[E.trangThai]||"bg-slate-100 text-slate-800 border-slate-300"}`,children:Hs.map(F=>f.jsx("option",{value:F,children:F},F))}):f.jsx("span",{className:`inline-block px-2.5 py-1.5 rounded-lg border text-xs font-bold ${_0[E.trangThai]||"bg-slate-100 text-slate-800 border-slate-300"}`,children:E.trangThai})})
+                                    ]
+                                  },E.id))
+                                })
+                              ]
+                            })
+                          })
+                        }),
+                        f.jsx("div",{
+                          className:"lg:hidden space-y-3",children:Ht.map(E=>f.jsxs("article",{
+                            className:"bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3",children:[
+                              f.jsxs("div",{
+                                className:"flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5",children:[
+                                  f.jsxs("div",{children:[f.jsx("div",{className:"font-bold text-slate-900",children:Zi(E.timestamp)}),f.jsx("div",{className:"font-mono text-xs text-slate-500",children:E.id})]}),
+                                  canEditReports?f.jsx("select",{value:E.trangThai,disabled:H===E.id,onChange:F=>il(E.id,F.target.value),className:`px-2.5 py-1.5 rounded-lg border text-xs font-bold focus:outline-none ${_0[E.trangThai]||"bg-slate-100 text-slate-800 border-slate-300"}`,children:Hs.map(F=>f.jsx("option",{value:F,children:F},F))}):f.jsx("span",{className:`inline-block px-2.5 py-1.5 rounded-lg border text-xs font-bold ${_0[E.trangThai]||"bg-slate-100 text-slate-800 border-slate-300"}`,children:E.trangThai})
+                                ]
+                              }),
+                              f.jsxs("div",{
+                                className:"grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm",children:[
+                                  f.jsxs("div",{children:[f.jsx("span",{className:"text-slate-500",children:"Khu vực: "}),f.jsx("strong",{className:"text-slate-900",children:E.thon})]}),
+                                  f.jsxs("div",{children:[f.jsx("span",{className:"text-slate-500",children:"Vật thể: "}),f.jsx("strong",{className:"text-slate-900",children:E.loaiVatThe})]}),
+                                  f.jsxs("div",{children:[f.jsx("span",{className:"text-slate-500",children:"Hướng bay: "}),f.jsx("strong",{className:"text-slate-900",children:E.huongBay})]}),
+                                  f.jsxs("div",{children:[f.jsx("span",{className:"text-slate-500",children:"Độ cao: "}),f.jsx("strong",{className:"text-slate-900",children:E.doCao})]})
+                                ]
+                              }),
+                              E.nghiNgoQuenThuoc&&f.jsxs("div",{className:"inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 text-xs font-semibold",children:[f.jsx(Qi,{className:"w-3.5 h-3.5"}),"Người báo nghi có thể là máy bay quen thuộc"]}),
+                              f.jsxs("div",{
+                                className:"flex flex-wrap items-center gap-2 pt-1",children:[
+                                  E.mapsUrl&&f.jsxs("a",{href:E.mapsUrl,target:"_blank",rel:"noreferrer",className:"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B4332] text-white text-xs font-bold",children:[f.jsx(ws,{className:"w-3.5 h-3.5 text-[#E9C46A]"}),"Mở Google Maps"]}),
+                                  E.mediaUrl&&(E.mediaUrl.startsWith("data:")?f.jsxs("button",{type:"button",onClick:()=>Kt(E),className:"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B4332]/10 text-[#1B4332] text-xs font-bold cursor-pointer",children:[f.jsx(fu,{className:"w-3.5 h-3.5"}),"Xem ảnh / video"]}):f.jsxs("a",{href:E.mediaUrl,target:"_blank",rel:"noreferrer",className:"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B4332]/10 text-[#1B4332] text-xs font-bold",children:[f.jsx(fu,{className:"w-3.5 h-3.5"}),"Mở ảnh trên Drive"]})),
+                                  canViewPhone&&E.soDienThoai&&f.jsxs("a",{href:`tel:${E.soDienThoai}`,className:"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-800 text-xs font-bold",children:[f.jsx(Li,{className:"w-3.5 h-3.5 text-[#1B4332]"}),E.soDienThoai]})
+                                ]
+                              })
+                            ]
+                          },E.id))
+                        })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            })
+          ]
+        }),
+        Gt&&f.jsx("div",{
+          className:"fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4",onClick:()=>Kt(null),children:f.jsxs("div",{
+            className:"bg-white rounded-2xl max-w-2xl w-full p-4 space-y-3 shadow-xl",onClick:E=>E.stopPropagation(),children:[
+              f.jsxs("div",{className:"flex items-center justify-between gap-2",children:[f.jsxs("h3",{className:"font-bold text-[#1B4332]",children:["Tệp đính kèm — ",Gt.id]}),f.jsx("button",{type:"button",onClick:()=>Kt(null),className:"p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer",children:f.jsx(zv,{className:"w-5 h-5"})})]}),
+              Gt.mediaUrl.startsWith("data:video")||Gt.mediaKind==="video"?f.jsx("video",{src:Gt.mediaUrl,controls:!0,className:"w-full max-h-[70vh] rounded-xl bg-black"}):f.jsx("img",{src:Gt.mediaUrl,alt:`Ảnh tin báo ${Gt.id}`,className:"w-full max-h-[70vh] object-contain rounded-xl bg-slate-100"})
+            ]
+          })
+        })
+      ]
+    });
+  }
+
+  /* === LOGIN / REGISTER VIEW === */
+  return f.jsx("div",{
+    className:"min-h-screen bg-[#F8F9FA] flex flex-col justify-center items-center px-4 py-8",children:f.jsxs("div",{
+      className:"w-full max-w-md bg-white rounded-2xl shadow-md border-t-4 border-[#1B4332] p-6 sm:p-7 space-y-5",children:[
+        f.jsxs("div",{
+          className:"text-center space-y-2",children:[
+            f.jsx("div",{className:"w-16 h-16 rounded-full bg-[#1B4332] border-2 border-[#E9C46A] flex items-center justify-center mx-auto overflow-hidden p-1",children:f.jsx("img",{src:Nt.LOGO_PATH,alt:Nt.TEN_DON_VI,className:"w-full h-full object-contain"})}),
+            f.jsx("p",{className:"text-xs font-bold tracking-wider uppercase text-[#1B4332]",children:Nt.TEN_DON_VI}),
+            f.jsx("h1",{className:"text-xl font-extrabold text-slate-900",children:"CỔNG CÁN BỘ QUẢN LÝ"}),
+            f.jsx("p",{className:"text-sm text-slate-600",children:"Khu vực nội bộ tiếp nhận & xử lý tin báo vật thể bay lạ / UAV"})
+          ]
+        }),
+        f.jsxs("div",{
+          className:"uav-auth-tabs",children:[
+            f.jsx("button",{
+              type:"button",
+              onClick:()=>{setAuthTab("login");setAuthError("");},
+              className:`uav-auth-tab ${authTab==="login"?"active":""}`,
+              children:"Đăng nhập"
+            }),
+            f.jsx("button",{
+              type:"button",
+              onClick:()=>{setAuthTab("register");setAuthError("");setAuthSuccess("");},
+              className:`uav-auth-tab ${authTab==="register"?"active":""}`,
+              children:"Đăng ký tài khoản"
+            })
+          ]
+        }),
+        authSuccess&&f.jsx("div",{className:"uav-alert-success",children:authSuccess}),
+        authError&&f.jsx("div",{className:"uav-alert-error",children:authError}),
+
+        authTab==="login"?f.jsxs("form",{
+          onSubmit:handleLogin,className:"space-y-4",children:[
+            f.jsxs("div",{
+              children:[
+                f.jsx("label",{htmlFor:"login-username",className:"block text-sm font-bold text-slate-800 mb-1.5",children:"Tên đăng nhập"}),
+                f.jsxs("div",{
+                  className:"relative",children:[
+                    f.jsx(IcUser,{className:"w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"}),
+                    f.jsx("input",{
+                      id:"login-username",type:"text",autoComplete:"username",autoFocus:!0,
+                      value:loginUser,onChange:e=>setLoginUser(e.target.value),
+                      placeholder:"Nhập tên đăng nhập",
+                      className:"w-full h-12 pl-11 pr-4 rounded-xl border-2 border-slate-300 focus:border-[#1B4332] focus:outline-none text-base font-medium"
+                    })
+                  ]
+                })
+              ]
+            }),
+            f.jsxs("div",{
+              children:[
+                f.jsx("label",{htmlFor:"login-password",className:"block text-sm font-bold text-slate-800 mb-1.5",children:"Mật khẩu"}),
+                f.jsxs("div",{
+                  className:"relative",children:[
+                    f.jsx(M0,{className:"w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"}),
+                    f.jsx("input",{
+                      id:"login-password",type:showLoginPass?"text":"password",autoComplete:"current-password",
+                      value:loginPass,onChange:e=>setLoginPass(e.target.value),
+                      placeholder:"Nhập mật khẩu",
+                      className:"w-full h-12 pl-11 pr-11 rounded-xl border-2 border-slate-300 focus:border-[#1B4332] focus:outline-none text-base"
+                    }),
+                    f.jsx("button",{
+                      type:"button",onClick:()=>setShowLoginPass(s=>!s),
+                      className:"absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 cursor-pointer p-1",
+                      "aria-label":"Hiện/ẩn mật khẩu",
+                      children:showLoginPass?f.jsx(IcEyeOff,{className:"w-5 h-5"}):f.jsx(IcEye,{className:"w-5 h-5"})
+                    })
+                  ]
+                })
+              ]
+            }),
+            f.jsx("button",{
+              type:"submit",
+              className:"w-full py-3.5 rounded-xl bg-[#1B4332] hover:bg-[#122D21] text-white font-bold text-base shadow-sm flex items-center justify-center gap-2 transition cursor-pointer",
+              children:"ĐĂNG NHẬP"
+            })
+          ]
+        }):f.jsxs("form",{
+          onSubmit:handleRegister,className:"space-y-3.5",children:[
+            f.jsxs("div",{children:[
+              f.jsx("label",{htmlFor:"reg-fullname",className:"block text-xs font-bold text-slate-800 mb-1",children:"Họ và tên cán bộ *"}),
+              f.jsx("input",{id:"reg-fullname",type:"text",value:regFullName,onChange:e=>setRegFullName(e.target.value),placeholder:"VD: Nguyễn Văn A",className:"w-full h-11 px-3.5 rounded-xl border-2 border-slate-300 focus:border-[#1B4332] focus:outline-none text-sm font-medium"})
+            ]}),
+            f.jsxs("div",{children:[
+              f.jsx("label",{htmlFor:"reg-unit",className:"block text-xs font-bold text-slate-800 mb-1",children:"Chức vụ / Thôn / Đơn vị"}),
+              f.jsx("input",{id:"reg-unit",type:"text",value:regUnit,onChange:e=>setRegUnit(e.target.value),placeholder:"VD: Thôn đội trưởng Thôn 1",className:"w-full h-11 px-3.5 rounded-xl border-2 border-slate-300 focus:border-[#1B4332] focus:outline-none text-sm font-medium"})
+            ]}),
+            f.jsxs("div",{children:[
+              f.jsx("label",{htmlFor:"reg-username",className:"block text-xs font-bold text-slate-800 mb-1",children:"Tên đăng nhập *"}),
+              f.jsx("input",{id:"reg-username",type:"text",value:regUser,onChange:e=>setRegUser(e.target.value),placeholder:"Viết liền không dấu (VD: canbo01)",className:"w-full h-11 px-3.5 rounded-xl border-2 border-slate-300 focus:border-[#1B4332] focus:outline-none text-sm font-medium"})
+            ]}),
+            f.jsxs("div",{
+              className:"grid grid-cols-1 sm:grid-cols-2 gap-3",children:[
+                f.jsxs("div",{children:[
+                  f.jsx("label",{htmlFor:"reg-password",className:"block text-xs font-bold text-slate-800 mb-1",children:"Mật khẩu (≥ 6 ký tự) *"}),
+                  f.jsx("input",{id:"reg-password",type:"password",value:regPass,onChange:e=>setRegPass(e.target.value),placeholder:"Nhập mật khẩu",className:"w-full h-11 px-3.5 rounded-xl border-2 border-slate-300 focus:border-[#1B4332] focus:outline-none text-sm"})
+                ]}),
+                f.jsxs("div",{children:[
+                  f.jsx("label",{htmlFor:"reg-password-confirm",className:"block text-xs font-bold text-slate-800 mb-1",children:"Xác nhận mật khẩu *"}),
+                  f.jsx("input",{id:"reg-password-confirm",type:"password",value:regPassConfirm,onChange:e=>setRegPassConfirm(e.target.value),placeholder:"Nhập lại mật khẩu",className:"w-full h-11 px-3.5 rounded-xl border-2 border-slate-300 focus:border-[#1B4332] focus:outline-none text-sm"})
+                ]})
+              ]
+            }),
+            f.jsx("p",{className:"text-xs text-slate-500",children:"Tài khoản đăng ký mới sẽ được gửi đến Admin để phê duyệt và phân quyền truy cập."}),
+            f.jsx("button",{
+              type:"submit",
+              className:"w-full py-3.5 rounded-xl bg-[#1B4332] hover:bg-[#122D21] text-white font-bold text-base shadow-sm flex items-center justify-center gap-2 transition cursor-pointer",
+              children:"GỬI YÊU CẦU ĐĂNG KÝ"
+            })
+          ]
+        }),
+        f.jsx("div",{
+          className:"text-center pt-1",children:f.jsxs("a",{
+            href:"#",className:"inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#1B4332]",
+            children:[f.jsx(z0,{className:"w-4 h-4"}),"Quay về trang Báo tin Người dân"]
+          })
+        })
+      ]
+    })
+  });
+}
+
+function A0(){return window.location.hash.toLowerCase().startsWith("#admin");}
+function Qv(){
+  const[y,z]=tt.useState(A0);
+  return tt.useEffect(()=>{
+    const _=()=>z(A0());
+    return window.addEventListener("hashchange",_),()=>window.removeEventListener("hashchange",_);
+  },[]),y?f.jsx(Lv,{}):f.jsx(Vv,{});
+}
+Yg.createRoot(document.getElementById("root")).render(f.jsx(Dg.StrictMode,{children:f.jsx(Qv,{})}));
